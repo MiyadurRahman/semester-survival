@@ -1,6 +1,8 @@
 package com.semestersurvival.game.student;
 
 import com.semestersurvival.game.GameRules;
+import com.semestersurvival.game.activity.ActivityType;
+import com.semestersurvival.game.activity.TimeSlot;
 
 /**
  * Something special about a student, like being calm or loving books.
@@ -19,6 +21,10 @@ public interface Trait {
     }
 
     default double socialGainMultiplier() {
+        return 1.0;
+    }
+
+    default double studyMultiplier(ActivityType activity, TimeSlot slot) {
         return 1.0;
     }
 }

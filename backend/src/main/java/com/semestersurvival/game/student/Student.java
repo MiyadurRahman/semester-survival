@@ -5,6 +5,10 @@ import java.util.List;
 import java.util.Map;
 
 import com.semestersurvival.game.GameRules;
+import com.semestersurvival.game.activity.ActivityType;
+import com.semestersurvival.game.activity.TimeSlot;
+import com.semestersurvival.game.course.Course;
+import com.semestersurvival.game.course.CourseProgress;
 
 /**
  * The student you play as.
@@ -21,6 +25,7 @@ public class Student {
 
     // Kept as decimals so that small effects, like 20% off a stress gain of 2, are not rounded away.
     private final Map<StatType, Double> stats = new EnumMap<>(StatType.class);
+    private final Map<Course, CourseProgress> courses = new EnumMap<>(Course.class);
     private int money;
 
     Student(String name, LivingSituation livingSituation, List<Trait> traits) {
@@ -33,6 +38,10 @@ public class Student {
         stats.put(StatType.STRESS, (double) GameRules.STARTING_STRESS);
         stats.put(StatType.HEALTH, (double) GameRules.STARTING_HEALTH);
         stats.put(StatType.SOCIAL, (double) GameRules.STARTING_SOCIAL);
+
+        for (Course course : Course.values()) {
+            courses.put(course, new CourseProgress(course));
+        }
     }
 
     public String getName() {
@@ -76,6 +85,42 @@ public class Student {
     public void spend(int taka) {
         requireNotNegative(taka);
         money -= taka;
+    }
+
+    /** How this student is doing in one course. */
+    public CourseProgress progressIn(Course course) {
+        return courses.get(course);
+    }
+
+    /**
+     * How well the student can learn right now. 1.0 is normal, 0.5 means learning half as much.
+     * It depends on energy, stress, traits, the time of day and where the student lives.
+     */
+    public double studyPower(ActivityType activity, TimeSlot slot) {
+        double power = energyFactor() * focus() * livingSituation.studyMultiplier(slot);
+        for (Trait trait : traits) {
+            power *= trait.studyMultiplier(activity, slot);
+        }
+        return power;
+    }
+
+    /** From 0.5 when exhausted to 1.0 when fully rested. */
+    private double energyFactor() {
+        return 0.5 + get(StatType.ENERGY) / 200.0;
+    }
+
+    private double focus() {
+        int stress = get(StatType.STRESS);
+        if (stress <= GameRules.RELAXED_UP_TO) {
+            return GameRules.RELAXED_FOCUS;
+        }
+        if (stress <= GameRules.FOCUSED_UP_TO) {
+            return GameRules.NORMAL_FOCUS;
+        }
+        if (stress <= GameRules.STRESSED_UP_TO) {
+            return GameRules.STRESSED_FOCUS;
+        }
+        return GameRules.OVERWHELMED_FOCUS;
     }
 
     private int startingEnergy() {

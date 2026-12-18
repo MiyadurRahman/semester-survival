@@ -3,6 +3,7 @@ package com.semestersurvival.game;
 /**
  * All the numbers of the game in one place.
  * To make the game easier or harder, change them here.
+ * (How hard each course is stands next to its name, in Course.)
  */
 public final class GameRules {
 
@@ -33,6 +34,37 @@ public final class GameRules {
     public static final double BOOKWORM_SOCIAL = 0.80;
     public static final double SOCIAL_BUTTERFLY_SOCIAL = 1.30;
     public static final int TUITION_PRO_STARTING_ENERGY = 70;
+
+    // Studying works better or worse depending on the time of day and the student
+    public static final double BEST_TIME_OF_DAY = 1.20;
+    public static final double WORST_TIME_OF_DAY = 0.80;
+    public static final double BOOKWORM_SELF_STUDY = 1.15;
+    public static final double SOCIAL_BUTTERFLY_SELF_STUDY = 0.90;
+    public static final double HALL_NIGHT_STUDY = 1.10;
+    public static final double MESS_NIGHT_STUDY = 1.05;
+
+    // A little stress helps you focus, too much makes it hard to learn
+    public static final int RELAXED_UP_TO = 20;
+    public static final int FOCUSED_UP_TO = 60;
+    public static final int STRESSED_UP_TO = 80;
+    public static final double RELAXED_FOCUS = 0.9;
+    public static final double NORMAL_FOCUS = 1.0;
+    public static final double STRESSED_FOCUS = 0.8;
+    public static final double OVERWHELMED_FOCUS = 0.6;
+
+    // Attending a class
+    public static final int CLASS_ENERGY = -10;
+    public static final int CLASS_STRESS = 2;
+    public static final int CLASS_KNOWLEDGE = 3;
+
+    // Studying alone
+    public static final int SELF_STUDY_ENERGY = -12;
+    public static final int SELF_STUDY_STRESS = 4;
+    public static final int SELF_STUDY_KNOWLEDGE = 7;
+
+    // Sleeping
+    public static final int NAP_ENERGY = 20;
+    public static final int SLEEP_STRESS = -3;
 
     private GameRules() {
     }
