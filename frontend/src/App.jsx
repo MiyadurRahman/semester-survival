@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { getHealth } from "./api/client.js";
+
+// Phaser is big, so it is only downloaded when the player enters the campus.
+const CampusPage = lazy(() => import("./pages/CampusPage.jsx"));
 
 export default function App() {
   const [status, setStatus] = useState("checking");
+  const [onCampus, setOnCampus] = useState(false);
 
   useEffect(() => {
     getHealth()
@@ -22,6 +26,14 @@ export default function App() {
     error: "Server not reachable. Is Spring Boot running on port 8080?",
   }[status];
 
+  if (onCampus) {
+    return (
+      <Suspense fallback={<p className="p-6">Loading the campus...</p>}>
+        <CampusPage />
+      </Suspense>
+    );
+  }
+
   return (
     <main className="min-h-screen grid place-items-center bg-slate-900 text-white p-6">
       <div className="text-center max-w-md">
@@ -33,6 +45,14 @@ export default function App() {
         <span className={`mt-8 inline-block rounded-full px-4 py-2 text-sm font-semibold ${badge}`}>
           {text}
         </span>
+        <div>
+          <button
+            onClick={() => setOnCampus(true)}
+            className="mt-6 rounded-lg bg-amber-400 px-6 py-3 font-bold text-amber-950 hover:bg-amber-300"
+          >
+            Enter campus
+          </button>
+        </div>
       </div>
     </main>
   );

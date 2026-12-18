@@ -1,0 +1,135 @@
+import Phaser from "phaser";
+import tilesImage from "../assets/campus-tiles.png";
+import { bus } from "./bus.js";
+import { buildCampus, MAP_HEIGHT, MAP_WIDTH, PLACES, START, TILE } from "./campusMap.js";
+
+const WALKING_SPEED = 90;
+const ZOOM = 3;
+const DOOR_DISTANCE = 20;
+
+// The character's standing pictures. The two walking pictures are one and two rows below each.
+const STANDING = { left: 23, down: 24, up: 25, right: 26 };
+const TILES_PER_ROW = 27;
+
+const centreOf = (tile) => tile * TILE + TILE / 2;
+
+/** The campus you walk around in. It only shows things: the rules of the game live in Java. */
+export default class CampusScene extends Phaser.Scene {
+  constructor() {
+    super("Campus");
+  }
+
+  preload() {
+    this.load.spritesheet("tiles", tilesImage, { frameWidth: TILE, frameHeight: TILE });
+  }
+
+  create() {
+    const { ground, walls, things } = buildCampus();
+    this.addLayer(ground);
+    const solidLayers = [this.addLayer(walls), this.addLayer(things)];
+
+    this.createPlayer(solidLayers);
+    this.createLabels();
+
+    this.keys = this.input.keyboard.addKeys("UP,DOWN,LEFT,RIGHT,W,A,S,D,E");
+
+    bus.on("leave-place", this.leavePlace, this);
+    // Destroying the whole game sends DESTROY, not SHUTDOWN. Without this, a dead scene keeps listening.
+    this.events.once(Phaser.Scenes.Events.DESTROY, () => bus.off("leave-place", this.leavePlace, this));
+  }
+
+  // Phaser calls this about 60 times a second.
+  update() {
+    this.walk();
+
+    const place = PLACES.find((p) => this.isNear(p));
+    this.hint.setVisible(Boolean(place)).setPosition(this.player.x, this.player.y - 14);
+
+    if (place && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
+      this.scene.pause();
+      bus.emit("enter-place", place);
+    }
+  }
+
+  addLayer(tiles) {
+    const map = this.make.tilemap({ data: tiles, tileWidth: TILE, tileHeight: TILE });
+    return map.createLayer(0, map.addTilesetImage("tiles"));
+  }
+
+  createPlayer(solidLayers) {
+    this.player = this.physics.add.sprite(centreOf(START.x), centreOf(START.y), "tiles", STANDING.down);
+    this.player.body.setSize(10, 8).setOffset(3, 8); // only the feet bump into things
+    this.player.setCollideWorldBounds(true);
+    this.facing = "down";
+
+    for (const layer of solidLayers) {
+      layer.setCollisionByExclusion([-1]);
+      this.physics.add.collider(this.player, layer);
+    }
+
+    for (const [direction, standing] of Object.entries(STANDING)) {
+      this.anims.create({
+        key: `walk-${direction}`,
+        frames: this.anims.generateFrameNumbers("tiles", {
+          frames: [standing + TILES_PER_ROW, standing, standing + 2 * TILES_PER_ROW, standing],
+        }),
+        frameRate: 8,
+        repeat: -1,
+      });
+    }
+
+    this.physics.world.setBounds(0, 0, MAP_WIDTH * TILE, MAP_HEIGHT * TILE);
+    this.cameras.main
+      .setBounds(0, 0, MAP_WIDTH * TILE, MAP_HEIGHT * TILE)
+      .setZoom(ZOOM)
+      .startFollow(this.player, true);
+  }
+
+  createLabels() {
+    const style = {
+      fontFamily: "monospace",
+      fontSize: "8px",
+      color: "#ffffff",
+      backgroundColor: "#1e293bcc",
+      padding: { x: 3, y: 2 },
+      resolution: ZOOM, // keeps the letters sharp when the camera zooms in
+    };
+    for (const place of PLACES) {
+      this.add.text(place.labelX * TILE, place.labelY * TILE, place.name, style).setOrigin(0.5);
+    }
+    this.hint = this.add.text(0, 0, "Press E", style).setOrigin(0.5).setVisible(false);
+  }
+
+  walk() {
+    const { UP, DOWN, LEFT, RIGHT, W, A, S, D } = this.keys;
+    const x = Number(RIGHT.isDown || D.isDown) - Number(LEFT.isDown || A.isDown);
+    const y = Number(DOWN.isDown || S.isDown) - Number(UP.isDown || W.isDown);
+
+    // normalize() stops the player from walking faster diagonally
+    const direction = new Phaser.Math.Vector2(x, y).normalize().scale(WALKING_SPEED);
+    this.player.setVelocity(direction.x, direction.y);
+
+    if (x === 0 && y === 0) {
+      this.player.anims.stop();
+      this.player.setFrame(STANDING[this.facing]);
+      return;
+    }
+    if (x !== 0) {
+      this.facing = x < 0 ? "left" : "right";
+    } else {
+      this.facing = y < 0 ? "up" : "down";
+    }
+    this.player.anims.play(`walk-${this.facing}`, true);
+  }
+
+  isNear(place) {
+    const distance = Phaser.Math.Distance.Between(
+      this.player.x, this.player.y, centreOf(place.doorX), centreOf(place.doorY));
+    return distance < DOOR_DISTANCE;
+  }
+
+  leavePlace() {
+    this.input.keyboard.resetKeys();
+    this.scene.resume();
+  }
+}
