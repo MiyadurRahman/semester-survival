@@ -28,8 +28,9 @@ what happened. So the Java code we already wrote stays exactly as it is.
 | Library | Self-study, group study, assignments |
 | Your room (hall, mess or home) | Sleep, self-study, scroll the phone |
 | Tea stall | Adda with friends |
+| Game house | Play games with friends |
 | Club room | Club activity |
-| Field | Exercise |
+| Football field | Play football, exercise |
 | Student's house | Tuition job |
 | Notice board | Look for a tuition job |
 | Clinic | Visit the doctor |

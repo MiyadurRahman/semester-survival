@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import tilesImage from "../assets/campus-tiles.png";
 import { bus } from "./bus.js";
-import { buildCampus, MAP_HEIGHT, MAP_WIDTH, PLACES, START, TILE } from "./campusMap.js";
+import { buildCampus, FOOTBALL_FIELD, MAP_HEIGHT, MAP_WIDTH, PLACES, START, TILE } from "./campusMap.js";
 
 const WALKING_SPEED = 90;
 const ZOOM = 3;
@@ -26,6 +26,7 @@ export default class CampusScene extends Phaser.Scene {
   create() {
     const { ground, walls, things } = buildCampus();
     this.addLayer(ground);
+    this.drawFootballField();
     const solidLayers = [this.addLayer(walls), this.addLayer(things)];
 
     this.createPlayer(solidLayers);
@@ -54,6 +55,42 @@ export default class CampusScene extends Phaser.Scene {
   addLayer(tiles) {
     const map = this.make.tilemap({ data: tiles, tileWidth: TILE, tileHeight: TILE });
     return map.createLayer(0, map.addTilesetImage("tiles"));
+  }
+
+  /** The tile pack has no football field, so we draw the lines, goals and ball ourselves. */
+  drawFootballField() {
+    const left = FOOTBALL_FIELD.x * TILE + 14;
+    const top = FOOTBALL_FIELD.y * TILE + 10;
+    const width = FOOTBALL_FIELD.width * TILE - 28;
+    const height = FOOTBALL_FIELD.height * TILE - 20;
+    const right = left + width;
+    const middleX = left + width / 2;
+    const middleY = top + height / 2;
+
+    const pen = this.add.graphics().lineStyle(1, 0xffffff);
+    pen.strokeRect(left, top, width, height);
+    pen.lineBetween(middleX, top, middleX, top + height);
+    pen.strokeCircle(middleX, middleY, 16);
+
+    // The box in front of each goal, then the goal itself
+    pen.strokeRect(left, middleY - 26, 22, 52);
+    pen.strokeRect(right - 22, middleY - 26, 22, 52);
+    this.drawGoal(left - 9, middleY - 14);
+    this.drawGoal(right, middleY - 14);
+
+    pen.fillStyle(0x1e293b).fillCircle(middleX, middleY, 3.5);
+    pen.fillStyle(0xffffff).fillCircle(middleX, middleY, 2.5);
+  }
+
+  drawGoal(x, y) {
+    const width = 9;
+    const height = 28;
+    const pen = this.add.graphics().fillStyle(0xffffff, 0.35).fillRect(x, y, width, height);
+    pen.lineStyle(1, 0xffffff, 0.6);
+    for (let net = 4; net < height; net += 4) {
+      pen.lineBetween(x, y + net, x + width, y + net);
+    }
+    pen.lineStyle(2, 0xffffff).strokeRect(x, y, width, height);
   }
 
   createPlayer(solidLayers) {

@@ -8,6 +8,9 @@ export const MAP_HEIGHT = 32;
 // Where the player starts
 export const START = { x: 23, y: 15 };
 
+// The grass of the football field. CampusScene draws the white lines and the goals on it.
+export const FOOTBALL_FIELD = { x: 36, y: 20, width: 10, height: 8 };
+
 const EMPTY = -1;
 const GRASS = 28;
 const BENCH = 381;
@@ -31,6 +34,7 @@ const BUILDINGS = [
   { name: "Library", x: 14, y: 3, width: 9, style: ORANGE_STYLE, activities: ["Self-study", "Group study", "Assignment"] },
   { name: "Computer lab", x: 26, y: 3, width: 9, style: RED_STYLE, activities: ["Lab class"] },
   { name: "Clinic", x: 38, y: 3, width: 7, style: ORANGE_STYLE, activities: ["Visit the doctor"] },
+  { name: "Game house", x: 2, y: 12, width: 5, style: RED_STYLE, activities: ["Play games with friends"] },
   { name: "Your room", x: 3, y: 20, width: 9, style: ORANGE_STYLE, activities: ["Sleep", "Self-study", "Scroll phone"] },
   { name: "Club room", x: 14, y: 20, width: 7, style: RED_STYLE, activities: ["Club activity"] },
   { name: "Student's house", x: 26, y: 20, width: 7, style: ORANGE_STYLE, activities: ["Tuition job"] },
@@ -40,7 +44,7 @@ const BUILDINGS = [
 const OPEN_PLACES = [
   { name: "Tea stall", doorX: 10, doorY: 16, labelX: 10.5, labelY: 13.3, activities: ["Adda with friends"] },
   { name: "Notice board", doorX: 26, doorY: 15, labelX: 26.5, labelY: 13, activities: ["Look for a tuition job"] },
-  { name: "Field", doorX: 40, doorY: 23, labelX: 40.5, labelY: 19.5, activities: ["Exercise"] },
+  { name: "Football field", doorX: 40, doorY: 23, labelX: 41, labelY: 19.5, activities: ["Play football", "Exercise"] },
 ];
 
 export const PLACES = [
@@ -62,7 +66,8 @@ export function buildCampus() {
   const things = emptyLayer(EMPTY);
 
   drawPaths(ground);
-  drawBox(ground, SPORTS_FIELD, 36, 20, 10, 8);
+  const field = FOOTBALL_FIELD;
+  drawBox(ground, SPORTS_FIELD, field.x, field.y, field.width, field.height);
 
   for (const building of BUILDINGS) {
     drawBuilding(walls, things, building);
@@ -119,6 +124,7 @@ function drawPaths(ground) {
     { x: 2, y: 26, width: 33, height: 3 }, // in front of the rooms
     { x: 22, y: 9, width: 3, height: 20 }, // the main walkway
     { x: 9, y: 16, width: 24, height: 2 }, // from the tea stall to the pond
+    { x: 3, y: 18, width: 8, height: 2 }, // from the game house to the tea stall
   ];
   const isPath = (x, y) =>
     paths.some((p) => x >= p.x && x < p.x + p.width && y >= p.y && y < p.y + p.height);
@@ -154,6 +160,6 @@ function plantTrees(ground, walls, things) {
   }
 
   // A few more, to make it feel like a garden
-  const garden = [[4, 13], [6, 18], [15, 13], [17, 18], [20, 13], [31, 18], [34, 12], [35, 18], [45, 14], [12, 22], [24, 1], [36, 7], [23, 30]];
+  const garden = [[15, 13], [17, 18], [20, 13], [31, 18], [34, 12], [35, 18], [45, 14], [12, 22], [24, 1], [36, 7], [23, 30]];
   garden.forEach(([x, y]) => plant(x, y));
 }
