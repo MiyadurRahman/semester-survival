@@ -15,14 +15,14 @@ export default function CampusPage() {
     setPlace(null);
     bus.emit("leave-place");
   }
-
+ //padding
   return (
-    <main className="grid min-h-screen grid-cols-1 place-items-center bg-slate-900 p-4 text-slate-300">
-      <div className="w-full max-w-[960px]">
+      <main className="relative h-screen w-screen overflow-hidden bg-slate-900 text-slate-300">
         <CampusGame />
-        <p className="mt-3 text-center text-sm">Walk with the arrow keys or WASD. Press E near a door.</p>
-      </div>
-      {place && <PlaceWindow place={place} onLeave={leave} />}
-    </main>
+        <p className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded bg-black/50 px-3 py-1.5 text-center text-sm">
+          Walk with the arrow keys or WASD. Press E near a door.
+        </p>
+        {place && <PlaceWindow place={place} onLeave={leave} />}
+      </main>
   );
 }
