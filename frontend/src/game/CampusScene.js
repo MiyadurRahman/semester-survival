@@ -34,6 +34,8 @@ export default class CampusScene extends Phaser.Scene {
 
     this.keys = this.input.keyboard.addKeys("UP,DOWN,LEFT,RIGHT,W,A,S,D,E");
 
+    this.createMinimap();
+
     bus.on("leave-place", this.leavePlace, this);
     // Destroying the whole game sends DESTROY, not SHUTDOWN. Without this, a dead scene keeps listening.
     this.events.once(Phaser.Scenes.Events.DESTROY, () => bus.off("leave-place", this.leavePlace, this));
@@ -136,7 +138,75 @@ export default class CampusScene extends Phaser.Scene {
     }
     this.hint = this.add.text(0, 0, "Press E", style).setOrigin(0.5).setVisible(false);
   }
+  createMinimap() {
+    // 1. Scale the minimap size smoothly with the browser window (between 140px and 220px)
+    const getLayout = (width, height) => {
+      const size = Math.round(Phaser.Math.Clamp(Math.min(width, height) * 0.25, 140, 220));
+      const margin = 20;
+      return {
+        size,
+        margin,
+        radius: size / 2,
+        x: margin,
+        y: height - margin - size,
+        centerX: margin + size / 2,
+        centerY: height - margin - size / 2,
+      };
+    };
 
+    const layout = getLayout(this.scale.width, this.scale.height);
+
+    // 2. Create the minimap camera
+    this.minimap = this.cameras
+        .add(layout.x, layout.y, layout.size, layout.size)
+        .setZoom(0.42)
+        .setName("minimap")
+        .setBackgroundColor(0x0f172a)
+        .setBounds(0, 0, MAP_WIDTH * TILE, MAP_HEIGHT * TILE)
+        .startFollow(this.player, true);
+
+    // 3. Round mask (GeometryMask never crashes)
+    const maskShape = this.make.graphics({ add: false });
+    const drawMask = (l) => {
+      maskShape.clear();
+      maskShape.fillStyle(0xffffff, 1);
+      maskShape.fillCircle(l.centerX, l.centerY, l.radius);
+    };
+    drawMask(layout);
+    this.minimap.setMask(maskShape.createGeometryMask());
+
+    // 4. Hide the "Press E" hint from the minimap
+    this.minimap.ignore(this.hint);
+
+    // 5. Crisp round border using a 1x zoom UI camera
+    const border = this.add.graphics().setScrollFactor(0).setDepth(1000);
+    const drawBorder = (l) => {
+      border.clear();
+      border.lineStyle(4, 0x10b981, 1);
+      border.strokeCircle(l.centerX, l.centerY, l.radius);
+    };
+    drawBorder(layout);
+
+    this.cameras.main.ignore(border);
+    this.minimap.ignore(border);
+
+    const uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height).setName("minimap-ui");
+    uiCam.ignore(this.children.list.filter((obj) => obj !== border));
+
+    // 6. Keep everything adjustable & pinned to bottom-left on window resize
+    const onResize = (gameSize) => {
+      const next = getLayout(gameSize.width, gameSize.height);
+      this.minimap.setViewport(next.x, next.y, next.size, next.size);
+      uiCam.setSize(gameSize.width, gameSize.height);
+      drawMask(next);
+      drawBorder(next);
+    };
+
+    this.scale.on("resize", onResize);
+    this.events.once(Phaser.Scenes.Events.DESTROY, () => {
+      this.scale.off("resize", onResize);
+    });
+  }
   walk() {
     const { UP, DOWN, LEFT, RIGHT, W, A, S, D } = this.keys;
     const x = Number(RIGHT.isDown || D.isDown) - Number(LEFT.isDown || A.isDown);

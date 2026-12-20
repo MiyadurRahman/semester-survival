@@ -5,7 +5,17 @@ export default function PlaceWindow({ place, onLeave }) {
   const dialog = useRef(null);
 
   useEffect(() => {
-    dialog.current.showModal();
+    const el = dialog.current;
+    el.showModal();
+
+    const handleKeyDown = (event) => {
+      if (event.key.toLowerCase() === "f") {
+        el.close();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   return (
@@ -26,7 +36,7 @@ export default function PlaceWindow({ place, onLeave }) {
         onClick={() => dialog.current.close()}
         className="mt-5 rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-emerald-950"
       >
-        Leave
+        Leave (F)
       </button>
     </dialog>
   );
