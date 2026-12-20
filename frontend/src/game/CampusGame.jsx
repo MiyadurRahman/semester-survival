@@ -11,12 +11,16 @@ export default function CampusGame() {
       parent: container.current,
       pixelArt: true,
       backgroundColor: "#38cbab", // grass, seen through the rounded corners of some tiles
-      scale: { mode: Phaser.Scale.FIT, width: 960, height: 540 },
+      scale: {  // making the game fit to Screen
+        mode: Phaser.Scale.RESIZE,
+        width: "100%",
+        height: "100%",
+      },
       physics: { default: "arcade" },
       scene: [CampusScene],
     });
     return () => game.destroy(true);
   }, []);
 
-  return <div ref={container} className="aspect-video w-full" />;
+  return <div ref={container} className="h-full w-full" />;
 }
