@@ -27,12 +27,16 @@ public class Student {
     private final Map<StatType, Double> stats = new EnumMap<>(StatType.class);
     private final Map<Course, CourseProgress> courses = new EnumMap<>(Course.class);
     private int money;
+    private boolean tuitionJob;
+    private boolean clubMember;
+    private int cvPoints;
 
     Student(String name, LivingSituation livingSituation, List<Trait> traits) {
         this.name = name;
         this.livingSituation = livingSituation;
         this.traits = List.copyOf(traits);
         this.money = livingSituation.startingMoney();
+        this.tuitionJob = traits.stream().anyMatch(Trait::startsWithTuitionJob);
 
         stats.put(StatType.ENERGY, (double) startingEnergy());
         stats.put(StatType.STRESS, (double) GameRules.STARTING_STRESS);
@@ -85,6 +89,31 @@ public class Student {
     public void spend(int taka) {
         requireNotNegative(taka);
         money -= taka;
+    }
+
+    public boolean hasTuitionJob() {
+        return tuitionJob;
+    }
+
+    public void startTuitionJob() {
+        tuitionJob = true;
+    }
+
+    public boolean isClubMember() {
+        return clubMember;
+    }
+
+    public void joinClub() {
+        clubMember = true;
+    }
+
+    /** Points for the CV, earned in the club. */
+    public int getCvPoints() {
+        return cvPoints;
+    }
+
+    public void addCvPoint() {
+        cvPoints++;
     }
 
     /** How this student is doing in one course. */

@@ -1,5 +1,7 @@
 package com.semestersurvival.game.activity;
 
+import java.util.Optional;
+
 import com.semestersurvival.game.student.StatType;
 import com.semestersurvival.game.student.Student;
 
@@ -22,11 +24,23 @@ public abstract class Activity {
     }
 
     /**
-     * Does the activity.
+     * Why the student can't do this right now, in words the player can read.
+     * Empty means it is fine. Activities with special conditions override this.
+     */
+    public Optional<String> problem(Student student, TimeSlot slot) {
+        return Optional.empty();
+    }
+
+    /**
+     * Does the activity. Check {@link #problem} first: an activity that isn't allowed is refused.
      *
      * @return a short message for the player, like "Attended CSE 201: +2.4 knowledge"
      */
     public final String perform(Student student, TimeSlot slot) {
+        problem(student, slot).ifPresent(reason -> {
+            throw new IllegalStateException(reason);
+        });
+
         // Measured first: how much you learn depends on how you felt when you started.
         double studyPower = student.studyPower(type, slot);
 

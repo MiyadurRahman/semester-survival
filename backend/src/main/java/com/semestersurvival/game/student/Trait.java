@@ -16,6 +16,10 @@ public interface Trait {
         return GameRules.STARTING_ENERGY;
     }
 
+    default boolean startsWithTuitionJob() {
+        return false;
+    }
+
     default double stressGainMultiplier() {
         return 1.0;
     }
