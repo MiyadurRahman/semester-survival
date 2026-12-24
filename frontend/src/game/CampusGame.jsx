@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import Phaser from "phaser";
 import CampusScene from "./CampusScene.js";
+import InteriorScene from "./InteriorScene.js";
 
 /** Puts the Phaser campus inside a normal React page. */
 export default function CampusGame({ health = 100, energy = 100 }) {
@@ -18,7 +19,7 @@ export default function CampusGame({ health = 100, energy = 100 }) {
         height: "100%",
       },
       physics: { default: "arcade" },
-      scene: [CampusScene],
+      scene: [CampusScene, InteriorScene], // the first one starts; the other waits until a door is used
     });
     return () => game.destroy(true);
   }, []);
