@@ -40,6 +40,7 @@ public final class GameRules {
     public static final double WORST_TIME_OF_DAY = 0.80;
     public static final double BOOKWORM_SELF_STUDY = 1.15;
     public static final double SOCIAL_BUTTERFLY_SELF_STUDY = 0.90;
+    public static final double SOCIAL_BUTTERFLY_GROUP_STUDY = 1.20;
     public static final double HALL_NIGHT_STUDY = 1.10;
     public static final double MESS_NIGHT_STUDY = 1.05;
 
@@ -65,6 +66,58 @@ public final class GameRules {
     // Sleeping
     public static final int NAP_ENERGY = 20;
     public static final int SLEEP_STRESS = -3;
+
+    // Lab class
+    public static final int LAB_ENERGY = -15;
+    public static final int LAB_STRESS = 3;
+    public static final int LAB_KNOWLEDGE = 6;
+
+    // Studying with friends. You also pick up a little from another course.
+    public static final int GROUP_STUDY_ENERGY = -10;
+    public static final int GROUP_STUDY_STRESS = 1;
+    public static final int GROUP_STUDY_KNOWLEDGE = 6;
+    public static final int GROUP_STUDY_EXTRA_KNOWLEDGE = 2;
+    public static final int GROUP_STUDY_SOCIAL = 4;
+    public static final int GROUP_STUDY_NEEDS_SOCIAL = 20;
+
+    // Assignments and lab reports
+    public static final int ASSIGNMENT_ENERGY = -12;
+    public static final int ASSIGNMENT_STRESS = 5;
+    public static final int ASSIGNMENT_PROGRESS = 30;
+    public static final int ASSIGNMENT_FINISHED = 100;
+
+    // Teaching a school student for money
+    public static final int TUITION_ENERGY = -15;
+    public static final int TUITION_STRESS = 4;
+    public static final int TUITION_PAY = 600;
+    public static final int LOOK_FOR_TUITION_ENERGY = -5;
+    public static final int LOOK_FOR_TUITION_STRESS = 2;
+    public static final double CHANCE_TO_FIND_TUITION = 0.30;
+
+    // Adda at the tea stall
+    public static final int ADDA_ENERGY = -3;
+    public static final int ADDA_STRESS = -12;
+    public static final int ADDA_SOCIAL = 8;
+    public static final int ADDA_COST = 30;
+
+    // Club
+    public static final int CLUB_ENERGY = -8;
+    public static final int CLUB_STRESS = -5;
+    public static final int CLUB_SOCIAL = 6;
+
+    // Exercise
+    public static final int EXERCISE_ENERGY = -6;
+    public static final int EXERCISE_STRESS = -8;
+    public static final int EXERCISE_HEALTH = 6;
+
+    // Scrolling the phone
+    public static final int PHONE_ENERGY = 2;
+    public static final int PHONE_STRESS = -4;
+
+    // Doctor
+    public static final int DOCTOR_ENERGY = -5;
+    public static final int DOCTOR_HEALTH = 25;
+    public static final int DOCTOR_COST = 400;
 
     private GameRules() {
     }
