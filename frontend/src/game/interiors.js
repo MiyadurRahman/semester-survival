@@ -1,22 +1,47 @@
-// The inside of each building. Like campusMap.js, everything is measured in tiles of 16 x 16 pixels.
-// The pictures are three free Kenney packs (CC0): Roguelike RPG, Roguelike Indoors and Roguelike Modern City.
+// The inside of each building. Rooms are measured in tiles of 32 x 32 pixels, twice the size of the campus tiles,
+// because the pictures come from JaiGod's "RPG Pixel Pack" (CC0), which is drawn at 32 pixels.
 
-// Phaser numbers all tiles of all three pictures in one row: first the RPG ones, then Indoors, then City.
-export const SHEETS = [
-  { key: "room-rpg", columns: 57, rows: 31 },
-  { key: "room-indoors", columns: 27, rows: 18 },
-  { key: "room-city", columns: 37, rows: 28 },
-];
-const INDOORS_START = 57 * 31;
-const CITY_START = INDOORS_START + 27 * 18;
+export const ROOM_TILE = 32;
 
-// R, I and C take a tile's number in its own picture, counted from 0 at the top left.
-const R = (n) => n;
-const I = (n) => INDOORS_START + n;
-const C = (n) => CITY_START + n;
+// interior_tileset.png has 8 columns. Row 0: floors. Row 1: the top half of each wall. Row 2: the bottom half.
+// Row 3: the dark wall cap, then the door mat.
+const TILESET_COLUMNS = 8;
+const FLOORS = { planks: 0, darkPlanks: 1, stone: 2, carpet: 3, checker: 4, metal: 5, lab: 6 };
+const WALLS = { wallpaper: 0, woodPanel: 1, stone: 2, brick: 3, plaster: 4, tech: 5, lab: 6 };
+const WALL_CAP = 3 * TILESET_COLUMNS;
+const DOOR_MAT = 3 * TILESET_COLUMNS + 1;
 const EMPTY = -1;
+// The colour of the wall cap. The side walls are left empty and the background shows this colour instead,
+// because the cap tile has a light line along its bottom that looks like stripes when stacked.
+export const WALL_COLOUR = "#181422";
 
-// The pictures of the people in the rooms are in campus-tiles.png, facing down or up.
+// Every piece of furniture used, with its size in tiles (width, height). The picture is furniture/<name>.png.
+const SOLID = {
+  chair_wood: [1, 1], chair_cushion: [1, 1], chair_office: [1, 1], chair_stool: [1, 1], chair_armchair: [1, 1],
+  chair_bench: [2, 1], couch_red: [2, 1], couch_blue: [2, 1],
+  table_desk: [2, 1], table_long: [2, 1], table_round: [1, 1], scroll_table: [1, 1],
+  computer_crt: [1, 1], computer_retro: [1, 1], computer_laptop: [1, 1], computer_terminal: [1, 1],
+  computer_workstation: [2, 1], computer_holo_desk: [2, 1],
+  console_control: [2, 1], console_reactor: [1, 1], console_comms: [1, 1], console_hologram: [1, 2],
+  bed_single_blue: [1, 2], bed_single_red: [1, 2], bed_single_green: [1, 2], bed_medical: [1, 2],
+  shelf_books: [1, 2], shelf_books_dark: [1, 2], shelf_low_books: [1, 1], shelf_potions: [1, 2], shelf_display: [1, 2],
+  shelf_server: [1, 2], shelf_pantry: [1, 2], wardrobe_wood: [1, 2], dresser_wood: [1, 1], fridge_scifi: [1, 2],
+  arcade_cabinet: [1, 2], vending_machine: [1, 2], tv_set: [1, 1], piano: [2, 1], stove_iron: [1, 1],
+  statue_hero: [1, 2], grandfather_clock: [1, 2], floor_lamp: [1, 2], coat_rack: [1, 2], telescope: [1, 2],
+  specimen_tank: [1, 2], neon_lamp: [1, 1], candelabra: [1, 1], globe: [1, 1], book_stack: [1, 1],
+  chest_wood: [1, 1], chest_gold: [1, 1], crate_tech: [1, 1], barrel_water: [1, 1], trash_bin: [1, 1],
+  vase_blue: [1, 1], vase_amphora: [1, 1],
+  plant_fern: [1, 1], plant_bush: [1, 1], plant_flowers: [1, 1], plant_cactus: [1, 1], plant_alien: [1, 1],
+};
+// Rugs lie on the floor and pictures hang on the wall, so the player never bumps into them.
+const FLAT = {
+  rug_round: [2, 1], rug_red: [2, 1], rug_royal: [2, 1], rug_blue: [2, 1],
+  wall_window: [1, 1], wall_clock: [1, 1], wall_mirror: [1, 1], painting_landscape: [1, 1], painting_portrait: [1, 1],
+  banner_red: [1, 1], banner_blue: [1, 1], banner_green: [1, 1], console_wall_panel: [1, 1], wall_neon_sign: [1, 1],
+};
+export const FURNITURE_NAMES = [...Object.keys(SOLID), ...Object.keys(FLAT)];
+
+// The people are the campus characters from campus-tiles.png, facing down or up. Inside they are drawn twice as big.
 const PEOPLE = {
   greyHair: { down: 186 },
   bald: { down: 348 },
@@ -24,236 +49,236 @@ const PEOPLE = {
   blackHair: { down: 429, up: 430 },
 };
 
-// Floors and walls
-const WOOD = R(119);
-const GREY_STONE = R(120);
-const LIGHT_STONE = R(121);
-// The top of the wall seen from above. Nine tiles: corners, edges and the middle, like the boxes in campusMap.js.
-const BEIGE_FRAME = [1431, 1432, 1433, 1488, 1489, 1490, 1545, 1546, 1547].map(R);
-const GREY_FRAME = [1428, 1429, 1430, 1485, 1486, 1487, 1542, 1543, 1544].map(R);
-// The wall you look at, two tiles high: left end, middle and right end of each row.
-const BEIGE_FACE = [[1214, 1215, 1216], [1271, 1272, 1273]].map((row) => row.map(R));
-const GREY_FACE = [[875, 876, 877], [932, 933, 934]].map((row) => row.map(R));
-
-// Furniture. Each piece is a small grid of tiles, rows from top to bottom.
-const BED = [[I(257)], [I(284)]];
-const PATIENT_BED = [[I(311)], [I(338)]];
-const BOOKSHELF = [[R(729)], [R(843)]];
-const BOOKSHELF_2 = [[R(730)], [R(844)]];
-const WARDROBE = [[R(199)], [R(256)]];
-const CUPBOARD = [[R(311)], [R(368)]];
-const WINDOW = [[R(159)], [R(216)]];
-const GREY_WINDOW = [[R(41)], [R(98)]];
-const BANNER = [[R(49)], [R(106)]];
-const LONG_TABLE = [[R(361), R(362), R(363), R(364)]];
-const SMALL_TABLE = [[R(361), R(364)]];
-const GREY_TABLE = [[R(194), R(195), R(196)]];
-const BIG_TABLE = [[I(0), I(1), I(2)]];
-const ROUND_TABLE = [[I(3), I(4)]];
-const SOFA = [[I(193), I(194), I(195), I(196)]];
-const COUNTER = [[I(351), I(352), I(353), I(354)]];
-const STOVE = [[I(392)], [I(419)]];
-const RED_RUG = [[I(243), I(244), I(245)]];
-const GREEN_RUG = [[I(250), I(251), I(252)]];
-const PAINTING = [[I(371), I(372)]];
-const ORANGE_ARCADE = [[C(287)], [C(324)]];
-const GREEN_ARCADE = [[C(288)], [C(325)]];
-const WHITEBOARD = [[C(182), C(183), C(184)]];
-// Chairs are named by the way the person sitting on them looks.
-const CHAIR_DOWN = [[I(54)]];
-const CHAIR_UP = [[I(55)]];
-const CHAIR_RIGHT = [[I(56)]];
-const CHAIR_LEFT = [[I(57)]];
-const OFFICE_CHAIR_UP = [[R(134)]];
-const PLANT = [[I(16)]];
-const PLANT_2 = [[I(17)]];
-const COMPUTER = [[C(323)]];
-const ATM = [[C(321)]];
-const PRINTER = [[C(322)]];
-const ARCADE = [[C(320)]];
-const CUSHION = [[I(98)]];
-const SHIELD = [[I(265)]];
-const TROPHY = [[R(613)]];
-const CLOCK = [[R(482)]];
-const BOOK = [[R(901)]];
-const POSTERS = [[I(343)], [I(370)], [I(397)]];
+const WIDTH = 20;
+const HEIGHT = 11;
 
 /*
- * Every room has the same frame: the top of the wall all around, the wall face in rows 1 and 2,
- * and the floor from row 3 down. The door is in the middle of the bottom wall.
+ * Every room is 20 tiles wide and 11 high, so it fills a laptop screen at double size (and a big screen at triple):
+ *   rows 0 and 1   the wall          (pictures hang at y 0.5; keep the top-left corner clear for the health bars)
+ *   rows 2 to 9    the floor
+ *   row 10         the bottom wall, with the door mat in the middle at x 10
  *
- * In each room:
- *   things  are solid, the player walks around them
- *   rugs    lie on the floor, the player walks over them
- *   onWall  hang on the wall face, or stand on a table
- *   people  stand or sit, and are solid too
- *   spots   are floor tiles where pressing E does something: a Java action, or a list of what is coming
+ * x and y of a piece are its bottom-left tile, like in the pack. A bed at (1, 3) covers rows 2 and 3.
+ *   furniture  is solid: the player walks around it
+ *   flat       is rugs and pictures
+ *   signs      are name boards, at the centre of (x, y)
+ *   balls      are drawn by the code, because the pack has no sports gear
+ *   people     stand or sit, and are solid too
+ *   spots      are floor tiles where pressing E does something: a Java action, or a list of what is coming
  */
 const ROOMS = {
   Classroom: {
-    width: 16, height: 12, floor: WOOD, frame: BEIGE_FRAME, face: BEIGE_FACE,
-    board: { x: 5, y: 1, width: 6, height: 2 },
-    onWall: [[WINDOW, 2, 1], [WINDOW, 13, 1]],
-    things: [
-      [PLANT, 1, 3], [PLANT_2, 14, 3], [LONG_TABLE, 6, 4],
-      [LONG_TABLE, 2, 6], [LONG_TABLE, 10, 6], [LONG_TABLE, 2, 8], [LONG_TABLE, 10, 8],
-      ...row(CHAIR_UP, [2, 3, 4, 5, 10, 11, 12, 13], 7),
-      ...row(CHAIR_UP, [2, 3, 5, 10, 11, 12, 13], 9),
+    floor: "planks", wall: "plaster",
+    board: { x: 6, y: 0.2, width: 8, height: 1.6 },
+    flat: [["wall_window", 4, 0.5], ["wall_window", 5, 0.5], ["wall_window", 15, 0.5], ["wall_window", 17, 0.5]],
+    furniture: [
+      ["shelf_books", 1, 3], ["plant_fern", 2, 2], ["table_desk", 9, 3], ["globe", 13, 3],
+      ["plant_fern", 17, 2], ["shelf_books_dark", 18, 3],
+      ...row("table_long", [2, 4, 6, 12, 14, 16], 5), ...row("chair_wood", [2, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17], 6),
+      ...row("table_long", [2, 4, 6, 12, 14, 16], 7), ...row("chair_wood", [2, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17], 8),
+      ["plant_bush", 1, 9], ["coat_rack", 18, 8], ["trash_bin", 18, 9],
     ],
-    people: [["greyHair", "down", 8, 3], ["redHair", "up", 11, 7], ["blackHair", "up", 2, 9]],
-    spots: [{ x: 4, y: 9, label: "Your seat", actions: ["ATTEND_CLASS"] }],
+    people: [
+      ["greyHair", "down", 10, 2],
+      ["redHair", "up", 5, 6], ["blackHair", "up", 13, 6], ["blackHair", "up", 6, 8], ["redHair", "up", 15, 8],
+    ],
+    spots: [{ x: 3, y: 8, label: "Your seat", actions: ["ATTEND_CLASS"] }],
   },
 
   Library: {
-    width: 16, height: 12, floor: WOOD, frame: BEIGE_FRAME, face: BEIGE_FACE,
-    onWall: [[PAINTING, 7, 1]],
-    things: [
-      ...row(BOOKSHELF, [1, 3, 5, 10, 12, 14], 3), ...row(BOOKSHELF_2, [2, 4, 6, 9, 11, 13], 3),
-      [SMALL_TABLE, 7, 4],
-      [BIG_TABLE, 2, 7], ...row(CHAIR_DOWN, [2, 3, 4], 6),
-      [ROUND_TABLE, 7, 7],
-      [BIG_TABLE, 11, 7], ...row(CHAIR_DOWN, [11, 12, 13], 6),
-      [PLANT, 1, 10], [PLANT_2, 14, 10],
+    floor: "carpet", wall: "woodPanel",
+    flat: [["painting_landscape", 9, 0.5], ["painting_portrait", 11, 0.5], ["rug_royal", 9, 5]],
+    furniture: [
+      ...row("shelf_books", [1, 3, 5, 7, 13, 15, 17], 3), ...row("shelf_books_dark", [2, 4, 6, 14, 16, 18], 3),
+      ["floor_lamp", 8, 3], ["table_desk", 9, 3], ["book_stack", 11, 3], ["floor_lamp", 12, 3],
+      ["shelf_low_books", 6, 5], ["shelf_low_books", 13, 5],
+      ["table_long", 2, 7], ["table_long", 4, 7], ...row("chair_cushion", [2, 3, 4, 5], 6),
+      ["scroll_table", 8, 7], ["candelabra", 11, 7],
+      ["table_long", 14, 7], ["table_long", 16, 7], ...row("chair_cushion", [14, 15, 16, 17], 6),
+      ["globe", 1, 9], ["plant_fern", 6, 9], ["plant_fern", 13, 9], ["telescope", 18, 9],
     ],
-    people: [["blackHair", "down", 7, 3], ["redHair", "down", 11, 6], ["blackHair", "down", 13, 6]],
+    people: [["blackHair", "down", 10, 2], ["redHair", "down", 4, 6], ["redHair", "down", 15, 6], ["blackHair", "down", 16, 6]],
     spots: [
       { x: 3, y: 8, label: "Reading table", actions: ["SELF_STUDY"] },
       { x: 8, y: 8, label: "Assignment table", comingSoon: ["Work on an assignment"] },
-      { x: 12, y: 8, label: "Group study table", comingSoon: ["Group study"] },
+      { x: 15, y: 8, label: "Group study table", comingSoon: ["Group study"] },
     ],
   },
 
   "Computer lab": {
-    width: 16, height: 12, floor: GREY_STONE, frame: GREY_FRAME, face: GREY_FACE,
-    onWall: [[GREY_WINDOW, 3, 1], [GREY_WINDOW, 12, 1], [WHITEBOARD, 7, 1], [COMPUTER, 8, 4],
-      ...row(COMPUTER, [2, 3, 4, 11, 12, 13], 6), ...row(COMPUTER, [2, 3, 4, 11, 12, 13], 8)],
-    things: [
-      [ATM, 1, 3], [PRINTER, 2, 3], [PRINTER, 13, 3], [ATM, 14, 3], [GREY_TABLE, 7, 4],
-      [GREY_TABLE, 2, 6], [GREY_TABLE, 11, 6], [GREY_TABLE, 2, 8], [GREY_TABLE, 11, 8],
-      ...row(OFFICE_CHAIR_UP, [2, 3, 4, 11, 12, 13], 7),
-      ...row(OFFICE_CHAIR_UP, [2, 4, 11, 12, 13], 9),
+    floor: "metal", wall: "tech",
+    flat: [["console_wall_panel", 4, 0.5], ["wall_neon_sign", 7, 0.5], ["console_wall_panel", 16, 0.5]],
+    furniture: [
+      ...row("shelf_server", [1, 2, 17, 18], 3), ["crate_tech", 7, 3], ["computer_workstation", 9, 3], ["console_hologram", 12, 3],
+      ...row("computer_crt", [2, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17], 5),
+      ...row("chair_office", [2, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17], 6),
+      ...row("computer_crt", [2, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17], 7),
+      ...row("chair_office", [2, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17], 8),
+      ["plant_alien", 1, 9], ["trash_bin", 18, 9],
     ],
-    people: [["bald", "down", 8, 3], ["redHair", "up", 12, 7]],
-    spots: [{ x: 3, y: 9, label: "Free computer", comingSoon: ["Lab class"] }],
+    people: [["bald", "down", 10, 2], ["redHair", "up", 6, 6], ["blackHair", "up", 13, 6], ["redHair", "up", 16, 8]],
+    spots: [{ x: 3, y: 8, label: "Free computer", comingSoon: ["Lab class"] }],
   },
 
   Clinic: {
-    width: 14, height: 11, floor: LIGHT_STONE, frame: BEIGE_FRAME, face: BEIGE_FACE,
-    onWall: [[WINDOW, 2, 1], [WINDOW, 11, 1], [CLOCK, 7, 1]],
-    things: [
-      [PATIENT_BED, 1, 3], [PATIENT_BED, 3, 3], [PATIENT_BED, 5, 3],
-      [WARDROBE, 11, 3], [CUPBOARD, 12, 3],
-      [LONG_TABLE, 8, 6], [PLANT, 12, 9], [PLANT_2, 1, 9],
+    floor: "lab", wall: "lab",
+    flat: [["wall_window", 4, 0.5], ["wall_window", 6, 0.5], ["wall_clock", 10, 0.5], ["wall_window", 13, 0.5], ["wall_window", 17, 0.5]],
+    furniture: [
+      ...row("bed_medical", [1, 3, 5, 7], 3), ["plant_flowers", 9, 2],
+      ["coat_rack", 15, 3], ["shelf_potions", 16, 3], ["shelf_potions", 17, 3], ["fridge_scifi", 18, 3],
+      ["table_desk", 13, 5], ["chair_cushion", 13, 6], ["trash_bin", 12, 5],
+      ["chair_bench", 2, 7], ["chair_bench", 4, 7], ["vase_blue", 6, 7],
+      ["plant_fern", 1, 9], ["barrel_water", 17, 9], ["plant_flowers", 18, 9],
     ],
-    people: [["bald", "down", 10, 5], ["blackHair", "down", 3, 5]],
-    spots: [{ x: 9, y: 7, label: "Doctor", comingSoon: ["Visit the doctor"] }],
+    people: [["bald", "down", 14, 4], ["blackHair", "down", 2, 7], ["redHair", "down", 5, 7]],
+    spots: [{ x: 14, y: 6, label: "Doctor", comingSoon: ["Visit the doctor"] }],
   },
 
   "Game house": {
-    width: 14, height: 10, floor: WOOD, frame: BEIGE_FRAME, face: BEIGE_FACE,
-    rugs: [[GREEN_RUG, 6, 6]],
-    onWall: [[POSTERS.slice(0, 1), 5, 1], [POSTERS.slice(1, 2), 8, 1], [POSTERS.slice(2, 3), 10, 1]],
-    things: [
-      [ORANGE_ARCADE, 1, 3], [GREEN_ARCADE, 2, 3], [ORANGE_ARCADE, 3, 3], [ARCADE, 11, 3], [ARCADE, 12, 3],
-      [ROUND_TABLE, 7, 5], [CUSHION, 6, 5], [CUSHION, 9, 5],
-      [SOFA, 9, 8], [PLANT, 1, 8],
+    floor: "checker", wall: "brick",
+    flat: [["wall_neon_sign", 5, 0.5], ["banner_blue", 9, 0.5], ["banner_red", 11, 0.5], ["wall_neon_sign", 14, 0.5], ["rug_blue", 9, 6]],
+    furniture: [
+      ...row("arcade_cabinet", [1, 2, 3, 4, 5], 3), ["neon_lamp", 7, 2], ["trash_bin", 8, 2],
+      ["tv_set", 10, 2], ["couch_red", 9, 4], ["couch_blue", 11, 4],
+      ["vending_machine", 17, 3], ["vending_machine", 18, 3],
+      ["table_round", 14, 7], ["chair_stool", 13, 7], ["chair_stool", 15, 7],
+      ["couch_blue", 2, 8], ["chest_wood", 6, 9], ["piano", 15, 9], ["plant_cactus", 18, 9],
     ],
-    people: [["blackHair", "up", 2, 5], ["redHair", "down", 9, 5]],
-    spots: [{ x: 3, y: 5, label: "Arcade", comingSoon: ["Play games with friends"] }],
+    people: [["blackHair", "up", 2, 4], ["redHair", "down", 15, 7], ["blackHair", "down", 11, 4]],
+    spots: [
+      { x: 3, y: 4, label: "Arcade", comingSoon: ["Play games with friends"] },
+      { x: 14, y: 8, label: "Carrom table", comingSoon: ["Play carrom with friends"] },
+    ],
   },
 
   "Your room": {
-    width: 14, height: 10, floor: WOOD, frame: BEIGE_FRAME, face: BEIGE_FACE,
-    rugs: [[GREEN_RUG, 6, 6], [CUSHION, 11, 7]],
-    onWall: [[WINDOW, 3, 1], [WINDOW, 11, 1], [BOOK, 5, 3]],
-    things: [
-      [BED, 1, 3], [SMALL_TABLE, 5, 3], [OFFICE_CHAIR_UP, 5, 4],
-      [WARDROBE, 9, 3], [CUPBOARD, 10, 3], [BED, 12, 3], [PLANT, 1, 8],
+    floor: "planks", wall: "wallpaper",
+    flat: [
+      ["wall_window", 4, 0.5], ["wall_window", 6, 0.5], ["wall_mirror", 9, 0.5], ["painting_landscape", 11, 0.5],
+      ["wall_window", 13, 0.5], ["wall_window", 17, 0.5], ["rug_round", 9, 6],
     ],
-    people: [],
+    furniture: [
+      ["bed_single_blue", 1, 3], ["table_desk", 3, 2], ["chair_office", 3, 3], ["shelf_low_books", 5, 2],
+      ["floor_lamp", 7, 3], ["wardrobe_wood", 8, 3], ["dresser_wood", 9, 2], ["wardrobe_wood", 11, 3], ["coat_rack", 12, 3],
+      ["shelf_low_books", 14, 2], ["table_desk", 15, 2], ["chair_office", 16, 3], ["bed_single_red", 18, 3],
+      ["chair_armchair", 6, 7], ["table_round", 13, 7], ["chair_wood", 14, 7],
+      ["plant_fern", 1, 9], ["chest_wood", 5, 9], ["trash_bin", 17, 9], ["plant_bush", 18, 9],
+    ],
+    people: [["redHair", "down", 14, 7]],
     spots: [
-      { x: 2, y: 4, label: "Bed", actions: ["SLEEP"] },
-      { x: 6, y: 4, label: "Study desk", actions: ["SELF_STUDY"] },
-      { x: 11, y: 7, label: "Beanbag", comingSoon: ["Scroll the phone"] },
+      { x: 2, y: 3, label: "Bed", actions: ["SLEEP"] },
+      { x: 4, y: 3, label: "Study desk", actions: ["SELF_STUDY"] },
+      { x: 7, y: 7, label: "Armchair", comingSoon: ["Scroll the phone"] },
     ],
   },
 
+  // One room, five clubs: one in each corner and the Developer Hub at the top in the middle
   "Club room": {
-    width: 14, height: 10, floor: WOOD, frame: BEIGE_FRAME, face: BEIGE_FACE,
-    rugs: [[RED_RUG, 6, 7]],
-    onWall: [[BANNER, 2, 1], [BANNER, 4, 1], [BANNER, 9, 1], [BANNER, 11, 1], [SHIELD, 7, 1]],
-    things: [
-      [CUPBOARD, 1, 3], [TROPHY, 12, 3],
-      [BIG_TABLE, 6, 5], ...row(CHAIR_DOWN, [6, 7, 8], 4), [CHAIR_RIGHT, 5, 5], [CHAIR_LEFT, 9, 5],
-      [CHAIR_UP, 6, 6], [CHAIR_UP, 8, 6], [PLANT, 12, 8],
+    floor: "darkPlanks", wall: "stone",
+    signs: [
+      ["Sports Club", 3.5, 1.5], ["Developer Hub", 10, 1.5], ["Computer Club", 16.5, 1.5],
+      ["App Forum", 3, 5.6], ["EEE Club", 16, 5.6],
     ],
-    people: [["redHair", "down", 6, 4], ["blackHair", "down", 8, 4]],
-    spots: [{ x: 7, y: 6, label: "Club table", comingSoon: ["Club activity"] }],
+    balls: [["football", 3.4, 2.5], ["basketball", 4.4, 2.6], ["football", 2.6, 2.7]],
+    flat: [
+      ["banner_green", 4, 0.2], ["banner_red", 5, 0.2],
+      ["wall_neon_sign", 7.5, 0.5], ["console_wall_panel", 12.5, 0.5],
+      ["console_wall_panel", 14, 0.5], ["banner_blue", 18, 0.5],
+      ["rug_royal", 9, 6],
+    ],
+    furniture: [
+      // Sports Club: trophies, a statue, a bench to rest on
+      ["shelf_display", 1, 3], ["chest_gold", 5, 2], ["statue_hero", 5, 4], ["chair_bench", 2, 4],
+      // Developer Hub: big screens and a hologram desk
+      ["grandfather_clock", 6, 3], ["computer_workstation", 7, 3], ["chair_office", 7, 4], ["neon_lamp", 9, 2],
+      ["computer_holo_desk", 11, 3], ["chair_office", 12, 4], ["floor_lamp", 13, 3],
+      // Computer Club: old and new computers between two servers
+      ["shelf_server", 14, 3], ["computer_retro", 15, 3], ["computer_crt", 16, 3], ["computer_crt", 17, 3], ["shelf_server", 18, 3],
+      ["chair_office", 15, 4], ["chair_office", 17, 4],
+      // App Forum: a table to talk over apps, with laptops
+      ["computer_laptop", 1, 7], ["table_long", 2, 7], ["computer_laptop", 4, 7], ...row("chair_cushion", [2, 3], 6),
+      ["plant_cactus", 1, 9], ["book_stack", 5, 9],
+      // EEE Club: control desks, a generator and an antenna
+      ["console_control", 14, 7], ["console_reactor", 17, 7], ["console_comms", 18, 7],
+      ["crate_tech", 14, 9], ["specimen_tank", 18, 9],
+      // The middle
+      ["plant_bush", 7, 9], ["plant_bush", 12, 9],
+    ],
+    people: [
+      ["redHair", "up", 8, 4], ["blackHair", "up", 17, 4], ["redHair", "down", 3, 6], ["bald", "down", 15, 8],
+    ],
+    spots: [
+      { x: 4, y: 4, label: "Sports Club", comingSoon: ["Join a sports team", "Practise for the inter-university cup"] },
+      { x: 10, y: 4, label: "Developer Hub", comingSoon: ["Build a project with seniors", "Join a hackathon team"] },
+      { x: 16, y: 4, label: "Computer Club", comingSoon: ["Programming contest practice"] },
+      { x: 3, y: 8, label: "App Forum", comingSoon: ["Show your app idea", "Get feedback from members"] },
+      { x: 16, y: 8, label: "EEE Club", comingSoon: ["Build a circuit project", "Robotics workshop"] },
+    ],
   },
 
   "Student's house": {
-    width: 14, height: 10, floor: WOOD, frame: BEIGE_FRAME, face: BEIGE_FACE,
-    rugs: [[RED_RUG, 7, 6]],
-    onWall: [[PAINTING, 9, 1], [WINDOW, 12, 1], [CLOCK, 6, 1], [BOOK, 8, 5]],
-    things: [
-      [COUNTER, 1, 3], [STOVE, 5, 3], [PLANT_2, 12, 3],
-      [ROUND_TABLE, 8, 5], [CHAIR_LEFT, 10, 5],
-      [SOFA, 9, 8],
+    floor: "darkPlanks", wall: "plaster",
+    flat: [
+      ["wall_window", 4, 0.5], ["painting_portrait", 7, 0.5], ["wall_clock", 10, 0.5],
+      ["painting_landscape", 13, 0.5], ["wall_window", 16, 0.5], ["rug_red", 11, 6],
     ],
-    people: [["blackHair", "down", 10, 5]],
-    spots: [{ x: 8, y: 6, label: "Teach the child", comingSoon: ["Tuition job"] }],
+    furniture: [
+      ["shelf_pantry", 1, 3], ["stove_iron", 2, 2], ["fridge_scifi", 3, 3], ["table_long", 2, 6], ...row("chair_wood", [2, 3], 5),
+      ["tv_set", 12, 2], ["floor_lamp", 14, 3], ["couch_blue", 11, 4], ["plant_bush", 18, 2], ["grandfather_clock", 18, 4],
+      ["table_round", 7, 6], ["chair_wood", 8, 6], ["book_stack", 7, 7],
+      ["plant_flowers", 1, 9], ["vase_amphora", 14, 9], ["chest_wood", 17, 9],
+    ],
+    people: [["blackHair", "down", 8, 6], ["bald", "down", 15, 6]],
+    spots: [{ x: 6, y: 6, label: "Teach the child", comingSoon: ["Tuition job"] }],
   },
 };
 
 /** The same piece at several x positions on one row. */
-function row(piece, xs, y) {
-  return xs.map((x) => [piece, x, y]);
+function row(name, xs, y) {
+  return xs.map((x) => [name, x, y]);
 }
 
-/** Builds the layers of one room, from bottom to top, plus the people, the spots and the door. */
+/**
+ * Builds one room: the tile numbers to draw, which tiles are solid, and where every piece and person goes.
+ * Throws if a piece stands on a wall or on another piece, so a mistake shows up in `npm test` and not in the game.
+ */
 export function buildRoom(name) {
   const room = ROOMS[name];
-  const { width, height } = room;
-  const layer = (tile) => Array.from({ length: height }, () => Array(width).fill(tile));
-  const floor = layer(room.floor);
-  const rugs = layer(EMPTY);
-  const walls = layer(EMPTY);
-  const things = layer(EMPTY);
-  const onWall = layer(EMPTY);
-  const door = { x: Math.floor(width / 2), y: height - 1 };
+  const door = { x: WIDTH / 2, y: HEIGHT - 1 };
+  const tiles = Array.from({ length: HEIGHT }, (_, y) =>
+    Array.from({ length: WIDTH }, (_, x) => {
+      if (x === door.x && y === door.y) return DOOR_MAT;
+      if (x === 0 || x === WIDTH - 1) return EMPTY;
+      if (y === HEIGHT - 1) return WALL_CAP;
+      if (y < 2) return (y + 1) * TILESET_COLUMNS + WALLS[room.wall];
+      return FLOORS[room.floor];
+    }),
+  );
+  // Everything but the floor is solid, and the door is open
+  const solid = tiles.map((cells, y) => cells.map((tile) => y < 2 || tile === WALL_CAP || tile === EMPTY));
 
-  drawWalls(walls, room, door);
-  for (const [piece, x, y] of room.rugs ?? []) put(rugs, piece, x, y);
-  for (const [piece, x, y] of room.things) put(things, piece, x, y);
-  for (const [piece, x, y] of room.onWall ?? []) put(onWall, piece, x, y);
-
-  const people = room.people.map(([who, facing, x, y]) => ({ frame: PEOPLE[who][facing], x, y }));
-  return { name, width, height, door, board: room.board, spots: room.spots, people, layers: { floor, rugs, walls, things, onWall } };
-}
-
-function put(layer, piece, left, top) {
-  piece.forEach((tiles, y) => tiles.forEach((tile, x) => (layer[top + y][left + x] = tile)));
-}
-
-function drawWalls(walls, { width, height, frame, face }, door) {
-  const last = { x: width - 1, y: height - 1 };
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const column = x === 0 ? 0 : x === last.x ? 2 : 1;
-      const row = y === 0 ? 0 : y === last.y ? 2 : 1;
-      if (column !== 1 || row !== 1) {
-        walls[y][x] = frame[row * 3 + column];
+  const pieces = [];
+  for (const [piece, x, y] of room.furniture) {
+    const [width, height] = SOLID[piece];
+    pieces.push({ name: piece, x, y, width, height, flat: false });
+    for (let dy = 0; dy < height; dy++) {
+      for (let dx = 0; dx < width; dx++) {
+        const tx = x + dx;
+        const ty = y - dy;
+        if (solid[ty][tx]) throw new Error(`${name}: ${piece} at ${tx},${ty} is on a wall or on another piece`);
+        solid[ty][tx] = true;
       }
     }
   }
-  for (let x = 1; x < last.x; x++) {
-    const end = x === 1 ? 0 : x === last.x - 1 ? 2 : 1;
-    walls[1][x] = face[0][end];
-    walls[2][x] = face[1][end];
+  for (const [piece, x, y] of room.flat) {
+    const [width, height] = FLAT[piece];
+    pieces.push({ name: piece, x, y, width, height, flat: true });
   }
 
-  // The gap for the door, with the wall ending neatly on both sides
-  walls[door.y][door.x] = EMPTY;
-  walls[door.y][door.x - 1] = frame[8];
-  walls[door.y][door.x + 1] = frame[6];
+  const people = room.people.map(([who, facing, x, y]) => ({ frame: PEOPLE[who][facing], x, y }));
+  for (const { x, y } of people) solid[y][x] = true;
+
+  const signs = (room.signs ?? []).map(([text, x, y]) => ({ text, x, y }));
+  const balls = (room.balls ?? []).map(([kind, x, y]) => ({ kind, x, y }));
+  return { name, width: WIDTH, height: HEIGHT, door, tiles, solid, pieces, people, signs, balls, board: room.board, spots: room.spots };
 }

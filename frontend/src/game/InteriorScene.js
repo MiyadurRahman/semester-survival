@@ -1,16 +1,19 @@
 import Phaser from "phaser";
-import rpgTiles from "../assets/room-tiles-rpg.png";
-import indoorTiles from "../assets/room-tiles-indoors.png";
-import cityTiles from "../assets/room-tiles-city.png";
+import tilesetImage from "../assets/rooms/interior_tileset.png";
 import { bus } from "./bus.js";
-import { TILE } from "./campusMap.js";
-import { buildRoom, SHEETS } from "./interiors.js";
+import { buildRoom, ROOM_TILE as TILE, WALL_COLOUR } from "./interiors.js";
 import { addPlayer, stand, walk } from "./player.js";
 
-const IMAGES = { "room-rpg": rpgTiles, "room-indoors": indoorTiles, "room-city": cityTiles };
-const SPOT_DISTANCE = 12;
+// Every furniture picture, by its file name: { "../assets/rooms/furniture/bed_medical.png": url, ... }
+const FURNITURE = import.meta.glob("../assets/rooms/furniture/*.png", { eager: true, import: "default" });
+
+// The campus characters are 16 pixels; the room pictures are 32. So inside, people are drawn twice as big.
+const PEOPLE_SCALE = 2;
+const SPOT_DISTANCE = 20;
+const ON_TOP = 10000;
 
 const centreOf = (tile) => tile * TILE + TILE / 2;
+const furnitureKey = (name) => `furniture-${name}`;
 
 /** The inside of one building. The campus sleeps while the player is in here, and wakes up when they walk out. */
 export default class InteriorScene extends Phaser.Scene {
@@ -23,31 +26,33 @@ export default class InteriorScene extends Phaser.Scene {
   }
 
   preload() {
-    for (const { key } of SHEETS) {
-      this.load.image(key, IMAGES[key]);
+    this.load.image("room-tiles", tilesetImage);
+    for (const [path, url] of Object.entries(FURNITURE)) {
+      this.load.image(furnitureKey(path.split("/").pop().replace(".png", "")), url);
     }
   }
 
   create() {
     const room = buildRoom(this.place.name);
     this.room = room;
-    const { floor, rugs, walls, things, onWall } = room.layers;
 
-    this.addLayer(floor);
-    this.addLayer(rugs);
-    const solidLayers = [this.addLayer(walls), this.addLayer(things)];
-    this.addLayer(onWall);
+    this.addLayer(room.tiles);
+    // An invisible layer of the solid tiles: walls, furniture and people. The player bumps into it.
+    const solid = this.addLayer(room.solid.map((cells) => cells.map((isSolid) => (isSolid ? 0 : -1)))).setVisible(false);
     if (room.board) this.drawBoard(room.board);
+    room.balls.forEach((ball) => this.drawBall(ball));
+    this.addPieces(room.pieces);
+    this.addPeople(room.people);
 
     // The player starts just inside the door, facing into the room
-    this.player = addPlayer(this, centreOf(room.door.x), centreOf(room.door.y - 1), solidLayers);
+    this.player = addPlayer(this, centreOf(room.door.x), centreOf(room.door.y - 1), [solid]);
+    this.player.setScale(PEOPLE_SCALE);
     this.player.facing = "up";
     stand(this.player);
-    this.addPeople(room.people);
     this.addLabels(room);
 
     this.physics.world.setBounds(0, 0, room.width * TILE, room.height * TILE);
-    this.cameras.main.setBackgroundColor("#0f172a");
+    this.cameras.main.setBackgroundColor(WALL_COLOUR);
     this.fitCamera();
     this.scale.on("resize", this.fitCamera, this);
 
@@ -66,6 +71,8 @@ export default class InteriorScene extends Phaser.Scene {
 
   update() {
     walk(this.player, this.keys);
+    // Things lower on the screen are drawn in front, so the player can stand in front of a shelf or behind a chair
+    this.player.setDepth(this.player.y + TILE / 2);
 
     // Walking out through the door, back to the campus
     if (this.player.y > this.room.door.y * TILE + 4) {
@@ -79,7 +86,7 @@ export default class InteriorScene extends Phaser.Scene {
     this.hint
       .setVisible(Boolean(spot))
       .setText(spot ? `Press E: ${spot.label}` : "")
-      .setPosition(this.player.x, this.player.y - 14);
+      .setPosition(this.player.x, this.player.y - TILE * 0.75);
 
     if (spot && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
       stand(this.player);
@@ -95,57 +102,86 @@ export default class InteriorScene extends Phaser.Scene {
 
   addLayer(tiles) {
     const map = this.make.tilemap({ data: tiles, tileWidth: TILE, tileHeight: TILE });
-    let firstTile = 0;
-    const tilesets = SHEETS.map(({ key, columns, rows }) => {
-      const tileset = map.addTilesetImage(key, key, TILE, TILE, 0, 0, firstTile);
-      firstTile += columns * rows;
-      return tileset;
-    });
-    return map.createLayer(0, tilesets);
+    return map.createLayer(0, map.addTilesetImage("room-tiles"));
   }
 
-  /** None of the packs has a blackboard, so we draw one: a wooden frame, green board and a bit of chalk. */
-  drawBoard({ x, y, width, height }) {
-    const left = x * TILE;
-    const top = y * TILE + 4;
-    const w = width * TILE;
-    const h = height * TILE - 8;
-    const pen = this.add.graphics();
-    pen.fillStyle(0x8b5a2b).fillRect(left, top, w, h);
-    pen.fillStyle(0x24523f).fillRect(left + 2, top + 2, w - 4, h - 4);
-    pen.lineStyle(1, 0xe2e8f0, 0.7);
-    pen.lineBetween(left + 8, top + 8, left + 40, top + 8);
-    pen.lineBetween(left + 8, top + 13, left + 30, top + 13);
-    pen.strokeCircle(left + w - 22, top + h / 2, 5);
+  /** Each piece is its own picture, standing on its bottom-left tile. */
+  addPieces(pieces) {
+    for (const { name, x, y, flat } of pieces) {
+      const bottom = (y + 1) * TILE;
+      this.add.image(x * TILE, bottom, furnitureKey(name)).setOrigin(0, 1).setDepth(flat ? 1 : bottom);
+    }
   }
 
   addPeople(people) {
     for (const { frame, x, y } of people) {
-      const person = this.physics.add.staticSprite(centreOf(x), centreOf(y), "tiles", frame);
-      this.physics.add.collider(this.player, person);
+      this.add.sprite(centreOf(x), centreOf(y), "tiles", frame).setScale(PEOPLE_SCALE).setDepth((y + 1) * TILE);
     }
+  }
+
+  /** None of the packs has a blackboard, so we draw one: a wooden frame, a green board and a bit of chalk. */
+  drawBoard({ x, y, width, height }) {
+    const left = x * TILE;
+    const top = y * TILE;
+    const w = width * TILE;
+    const h = height * TILE;
+    const pen = this.add.graphics().setDepth(1);
+    pen.fillStyle(0x8b5a2b).fillRect(left, top, w, h);
+    pen.fillStyle(0x24523f).fillRect(left + 3, top + 3, w - 6, h - 6);
+    pen.lineStyle(2, 0xe2e8f0, 0.7);
+    pen.lineBetween(left + 14, top + 14, left + 80, top + 14);
+    pen.lineBetween(left + 14, top + 24, left + 60, top + 24);
+    pen.strokeCircle(left + w - 40, top + h / 2, 10);
+  }
+
+  /** The pack has no sports gear either: a football is white with black patches, a basketball orange with lines. */
+  drawBall({ kind, x, y }) {
+    const cx = x * TILE;
+    const cy = y * TILE;
+    const r = 6;
+    const pen = this.add.graphics().setDepth(cy + r);
+    pen.fillStyle(0x000000, 0.25).fillEllipse(cx, cy + r, r * 2, 4); // shadow
+    if (kind === "football") {
+      pen.fillStyle(0xf8fafc).fillCircle(cx, cy, r);
+      pen.fillStyle(0x1e293b).fillCircle(cx, cy, 2).fillCircle(cx - 4, cy - 3, 1.5).fillCircle(cx + 4, cy - 3, 1.5);
+      pen.fillCircle(cx - 3, cy + 4, 1.5).fillCircle(cx + 3, cy + 4, 1.5);
+    } else {
+      pen.fillStyle(0xea7a1f).fillCircle(cx, cy, r);
+      pen.lineStyle(1, 0x3b1d08).lineBetween(cx - r, cy, cx + r, cy).lineBetween(cx, cy - r, cx, cy + r);
+    }
+    pen.lineStyle(1, 0x1e293b).strokeCircle(cx, cy, r);
   }
 
   addLabels(room) {
     const style = {
       fontFamily: "monospace",
-      fontSize: "8px",
+      fontSize: "12px",
       color: "#ffffff",
       backgroundColor: "#1e293bcc",
-      padding: { x: 3, y: 2 },
+      padding: { x: 4, y: 2 },
       resolution: 4, // keeps the letters sharp when the camera zooms in
     };
-    this.add.text((room.width * TILE) / 2, TILE / 2, room.name, style).setOrigin(0.5);
-    this.add.text(centreOf(room.door.x), centreOf(room.door.y), "Exit", style).setOrigin(0.5);
-    this.hint = this.add.text(0, 0, "", style).setOrigin(0.5).setVisible(false).setDepth(10);
+    // The room fills the screen, so its name goes on the dark bottom wall, away from the health bars and the pictures
+    this.add.text(TILE, centreOf(room.door.y), room.name, style).setOrigin(0, 0.5).setDepth(ON_TOP);
+    this.add.text(centreOf(room.door.x), centreOf(room.door.y), "Exit", style).setOrigin(0.5).setDepth(ON_TOP);
+
+    // Name boards, like the clubs in the club room
+    const sign = { ...style, color: "#fef3c7", backgroundColor: "#78350fe6", padding: { x: 6, y: 3 } };
+    for (const { text, x, y } of room.signs) {
+      this.add.text(x * TILE, y * TILE, text, sign).setOrigin(0.5).setDepth(ON_TOP - 1);
+    }
+    this.hint = this.add.text(0, 0, "", style).setOrigin(0.5).setVisible(false).setDepth(ON_TOP);
   }
 
-  /** Shows the whole room, as big as fits on the screen, leaving room for the bars at the top. */
+  /**
+   * Shows the whole room as big as fits on the screen. The zoom is a whole number (2 on a laptop, 3 on a big
+   * screen), because pixel art looks uneven at in-between sizes.
+   */
   fitCamera() {
     const width = this.room.width * TILE;
     const height = this.room.height * TILE;
-    const fits = Math.min(this.scale.width / width, this.scale.height / height) * 0.8;
-    const zoom = Phaser.Math.Clamp(Math.floor(fits), 2, 4);
+    const fits = Math.min(this.scale.width / width, this.scale.height / height);
+    const zoom = Phaser.Math.Clamp(Math.floor(fits), 1, 3);
     this.cameras.main.setSize(this.scale.width, this.scale.height).setZoom(zoom).centerOn(width / 2, height / 2);
   }
 

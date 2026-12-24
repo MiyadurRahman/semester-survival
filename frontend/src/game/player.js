@@ -40,8 +40,8 @@ export function walk(player, keys) {
   const x = Number(RIGHT.isDown || D.isDown) - Number(LEFT.isDown || A.isDown);
   const y = Number(DOWN.isDown || S.isDown) - Number(UP.isDown || W.isDown);
 
-  // normalize() stops the player from walking faster diagonally
-  const direction = new Phaser.Math.Vector2(x, y).normalize().scale(WALKING_SPEED);
+  // normalize() stops the player from walking faster diagonally. A player drawn bigger (inside rooms) walks faster too.
+  const direction = new Phaser.Math.Vector2(x, y).normalize().scale(WALKING_SPEED * player.scaleX);
   player.setVelocity(direction.x, direction.y);
 
   if (x === 0 && y === 0) {

@@ -52,7 +52,9 @@ So we need a **"Do the same as last week"** button, and the game must save after
    health. For now there is one ready-made student, Rafi, who is lost when the server restarts.
 5. **Done: inside the buildings.** Press E at a door to walk into it. Every building has its own room:
    desks and a blackboard in the classroom, bookshelves in the library, beds in your room, and so on.
-   Press E at a thing inside (the bed, a desk) to do what it is for. Walk out of the door to go back.
+   The club room has five clubs: Sports Club, Developer Hub, Computer Club, App Forum and EEE Club.
+   Every room is 20 x 11 tiles, so it fills the screen. Press E at a thing inside (the bed, a desk, a club)
+   to do what it is for. Walk out of the door to go back.
 6. **Connect all the other places,** then the clock, stat bars and event cards.
 7. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
 8. **Polish.** A tea stall and rickshaw of our own, Bangla signs, sound, night-time lighting.
@@ -72,13 +74,14 @@ Everything is in `frontend/src/`.
 | `pages/CampusPage.jsx` | The campus page |
 | `components/PlaceWindow.jsx` | The window that opens when you enter a place |
 | `assets/campus-tiles.png` | The campus pictures: 486 tiles of 16 x 16 pixels |
-| `assets/room-tiles-*.png` | The pictures for inside the buildings |
+| `assets/rooms/` | The pictures for inside the buildings: floors and walls, and one file per piece of furniture |
 
 ### Try changing something
 - **Walk faster:** change `WALKING_SPEED` in `player.js`.
 - **Move a building:** change its `x` and `y` in `BUILDINGS` in `campusMap.js`.
 - **Use another character:** add 81 to each number in `STANDING` in `player.js`.
-- **Move furniture:** change its `x` and `y` in `ROOMS` in `interiors.js`.
+- **Move furniture:** change its `x` and `y` in `ROOMS` in `interiors.js`. To add a new piece, copy its picture
+  from the pack's `furniture/` folder into `assets/rooms/furniture/` and add its size to `SOLID` or `FLAT`.
 
 After changing the map or a room, run `npm test`. It checks that the player can still walk to every place,
 and to every spot inside each room.
@@ -95,11 +98,12 @@ and to every spot inside each room.
 | **Tilemap** | A big map made from small square pictures |
 
 ## Art
-All the pictures are by Kenney (kenney.nl) and free to use (CC0 licence):
-- The campus: "RPG Urban Pack" (kenney.nl/assets/rpg-urban-pack)
-- Inside the buildings: "Roguelike RPG Pack", "Roguelike Indoors" and "Roguelike Modern City"
-  (kenney.nl/assets/roguelike-rpg-pack, roguelike-indoors and roguelike-modern-city).
-  The blackboard is drawn by the code, because none of the packs has one.
+All the pictures are free to use (CC0 licence):
+- The campus: Kenney's "RPG Urban Pack" (kenney.nl/assets/rpg-urban-pack), 16 x 16 pixel tiles.
+- Inside the buildings: JaiGod's "RPG Pixel Pack" (github.com/JaiGod/rpg-pixel-pack): the interior tileset
+  and 48 pieces of furniture, 32 x 32 pixel tiles. The pack is twice as detailed as the campus, so inside
+  a building the student and the other people are drawn twice as big.
+  The blackboard is drawn by the code, because the pack has none.
 
 ## Things to watch out for
 - **Typing in React:** Phaser holds on to the keys it uses, so letters like W, A, S, D and E may not type
