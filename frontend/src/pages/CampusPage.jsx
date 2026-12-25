@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getStudent } from "../api/client.js";
 import PlaceWindow from "../components/PlaceWindow.jsx";
+import StatusPanel from "../components/StatusPanel.jsx";
 import { bus } from "../game/bus.js";
 import CampusGame from "../game/CampusGame.jsx";
 
@@ -27,7 +28,8 @@ export default function CampusPage() {
 
   return (
       <main className="relative h-screen w-screen overflow-hidden bg-slate-900 text-slate-300">
-        <CampusGame health={student?.health} energy={student?.energy} />
+        <CampusGame />
+        <StatusPanel student={student} />
         <p className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded bg-black/50 px-3 py-1.5 text-center text-sm">
           Walk with the arrow keys or WASD. Press E at a door, or at a thing inside.
         </p>

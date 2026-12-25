@@ -72,7 +72,10 @@ Everything is in `frontend/src/`.
 | `game/CampusGame.jsx` | Puts Phaser inside a React page |
 | `game/bus.js` | Carries messages between Phaser and React |
 | `pages/CampusPage.jsx` | The campus page |
-| `components/PlaceWindow.jsx` | The window that opens when you enter a place |
+| `components/PlaceWindow.jsx` | The wooden window that opens when you press E at a place or a thing |
+| `components/StatusPanel.jsx` | The small wooden panel in the top-left: health, energy, stress, money, time |
+| `index.css` | The pixel frames (`pixel-panel`, `pixel-slot`) used by the windows and buttons |
+| `assets/ui/` | The panel, bar and button pictures, and the icons in `assets/ui/icons/` |
 | `assets/campus-tiles.png` | The campus pictures: 486 tiles of 16 x 16 pixels |
 | `assets/rooms/` | The pictures for inside the buildings: floors and walls, and one file per piece of furniture |
 
@@ -98,12 +101,19 @@ and to every spot inside each room.
 | **Tilemap** | A big map made from small square pictures |
 
 ## Art
-All the pictures are free to use (CC0 licence):
+Almost all the pictures are free to use (CC0 licence):
 - The campus: Kenney's "RPG Urban Pack" (kenney.nl/assets/rpg-urban-pack), 16 x 16 pixel tiles.
 - Inside the buildings: JaiGod's "RPG Pixel Pack" (github.com/JaiGod/rpg-pixel-pack): the interior tileset
   and 48 pieces of furniture, 32 x 32 pixel tiles. The pack is twice as detailed as the campus, so inside
   a building the student and the other people are drawn twice as big.
   The blackboard is drawn by the code, because the pack has none.
+- The windows and the status panel: the wooden panel, bars and button slots are also from the RPG Pixel Pack
+  (its `assets/ui/` folder, CC0).
+
+One exception: the six icons in `assets/ui/icons/` (heart, lightning, fire, coin, hourglass, book) were cut out
+of a downloaded "pixel art game collection" icon sheet from a stock picture site. Those sites usually ask for
+a credit line. **Still to do:** find the site and the author, and write their credit here. Only the small
+icons are in the project, never the original EPS or JPG files.
 
 ## Things to watch out for
 - **Typing in React:** Phaser holds on to the keys it uses, so letters like W, A, S, D and E may not type

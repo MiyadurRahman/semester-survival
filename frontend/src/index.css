@@ -3,3 +3,42 @@
 body {
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
 }
+
+/*
+ * Pixel-art frames from the RPG Pixel Pack (assets/ui). Each picture is tiny, so it is stretched with
+ * border-image: the corners stay the same and the middle grows. "pixelated" keeps the pixels sharp.
+ */
+.pixel-panel {
+  border: 18px solid transparent;
+  border-image: url("./assets/ui/panel.png") 6 fill / 18px;
+  image-rendering: pixelated;
+  color: #3b2412;
+}
+
+/* The same panel drawn twice as big instead of three times, for small things like the status panel */
+.pixel-panel.small {
+  border-width: 12px;
+  border-image-width: 12px;
+}
+
+.pixel-slot {
+  border: 8px solid transparent;
+  border-image: url("./assets/ui/slot.png") 4 fill / 8px;
+  image-rendering: pixelated;
+  color: #fef3c7;
+  font-weight: 700;
+}
+
+.pixel-slot:hover:not(:disabled),
+.pixel-slot:focus-visible {
+  border-image-source: url("./assets/ui/slot_selected.png");
+  outline: none;
+}
+
+.pixel-slot:disabled {
+  opacity: 0.5;
+}
+
+.pixel-icon {
+  image-rendering: pixelated;
+}

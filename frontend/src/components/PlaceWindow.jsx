@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { doActivity } from "../api/client.js";
+import book from "../assets/ui/icons/book.png";
 
 // What Java can already do in each place. The names match the ActivityType enum in Java.
 // The other places still say "Coming soon".
@@ -12,7 +13,8 @@ const JAVA_ACTIONS = {
   ],
 };
 
-const button = "rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-50";
+// The buttons are wooden slots from the RPG Pixel Pack (see .pixel-slot in index.css). They turn gold on hover.
+const button = "pixel-slot px-3 py-1 text-sm";
 
 /**
  * The window that opens when the player presses E at a place, or at a spot inside a building.
@@ -58,21 +60,23 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
       ref={dialog}
       onClose={onLeave}
       aria-labelledby="place-name"
-      className="m-auto w-96 rounded-2xl bg-slate-800 p-6 text-center text-white backdrop:bg-black/50"
+      className="pixel-panel m-auto w-[26rem] bg-transparent p-2 text-center font-mono backdrop:bg-black/50"
     >
       <h2 id="place-name" className="text-2xl font-bold">{place.name}</h2>
-      {place.spot && <p className="font-semibold text-amber-300">{place.spot}</p>}
+      {place.spot && <p className="font-bold text-[#9a3412]">{place.spot}</p>}
 
       {hasActions && student && (
         <>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm">
             {student.slot[0] + student.slot.slice(1).toLowerCase()} · Energy {student.energy} · Stress {student.stress}
           </p>
           {actions.map(({ label, activity, needsCourse }) => (
             <div key={activity} className="mt-4">
               {needsCourse ? (
                 <>
-                  <p className="mb-2 font-semibold">{label}</p>
+                  <p className="mb-2 flex items-center justify-center gap-2 font-bold">
+                    <img src={book} alt="" className="pixel-icon h-[33px]" /> {label}
+                  </p>
                   <div className="flex flex-wrap justify-center gap-2">
                     {student.courses.map((course) => (
                       <button
@@ -80,7 +84,7 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
                         title={course.title}
                         disabled={busy}
                         onClick={() => choose(activity, course.id)}
-                        className={`${button} bg-sky-500 text-sky-950`}
+                        className={button}
                       >
                         {course.code}
                       </button>
@@ -88,7 +92,7 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
                   </div>
                 </>
               ) : (
-                <button disabled={busy} onClick={() => choose(activity)} className={`${button} bg-sky-500 text-sky-950`}>
+                <button disabled={busy} onClick={() => choose(activity)} className={button}>
                   {label}
                 </button>
               )}
@@ -97,12 +101,12 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
         </>
       )}
 
-      {hasActions && !student && <p className="mt-3 text-sm text-red-300">Can't reach the server. Is Java running?</p>}
+      {hasActions && !student && <p className="mt-3 text-sm font-bold text-[#991b1b]">Can't reach the server. Is Java running?</p>}
 
       {!hasActions && (
         <>
-          <p className="mt-3 text-sm text-slate-400">Coming soon here:</p>
-          <ul className="mt-1">
+          <p className="mt-3 text-sm">Coming soon here:</p>
+          <ul className="mt-1 font-bold">
             {place.activities.map((activity) => (
               <li key={activity}>{activity}</li>
             ))}
@@ -111,15 +115,12 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
       )}
 
       {message && (
-        <p role="status" className="mt-4 rounded-lg bg-slate-900 px-3 py-2 text-sm text-emerald-300">
+        <p role="status" className="mt-4 bg-[#3b2412] px-3 py-2 text-sm font-bold text-[#bef264]">
           {message}
         </p>
       )}
 
-      <button
-        onClick={() => dialog.current.close()}
-        className="mt-5 rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-emerald-950"
-      >
+      <button onClick={() => dialog.current.close()} className={`${button} mt-5 px-4`}>
         Leave (F)
       </button>
     </dialog>
