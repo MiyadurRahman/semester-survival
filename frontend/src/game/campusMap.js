@@ -29,6 +29,7 @@ const RED_STYLE = { wall: RED_WALL, roof: TAN_ROOF, window: 363, door: 284 };
 const ORANGE_STYLE = { wall: ORANGE_WALL, roof: GREY_ROOF, window: 444, door: 285 };
 
 // Buildings are 6 tiles high: 3 of roof and 3 of wall. The door is in the middle.
+// The player can walk into each one: its inside is in interiors.js.
 const BUILDINGS = [
   { name: "Classroom", x: 3, y: 3, width: 9, style: RED_STYLE, activities: ["Attend class"] },
   { name: "Library", x: 14, y: 3, width: 9, style: ORANGE_STYLE, activities: ["Self-study", "Group study", "Assignment"] },
@@ -51,6 +52,7 @@ export const PLACES = [
   ...BUILDINGS.map(({ name, x, y, width, activities }) => ({
     name,
     activities,
+    inside: true,
     doorX: x + Math.floor(width / 2),
     doorY: y + 6,
     labelX: x + width / 2,

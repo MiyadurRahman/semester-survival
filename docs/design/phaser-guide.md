@@ -14,7 +14,7 @@ Phaser never decides a rule. It only tells Java "the player chose self-study", a
 what happened. So the Java code we already wrote stays exactly as it is.
 
 ## What happens when you press E
-1. Phaser sees the student is next to the library and tells React.
+1. Phaser sees the student is at the reading table inside the library, and tells React.
 2. React shows a window: "Self-study" or "Group study".
 3. The player picks one, and React sends it to Java.
 4. Java runs the activity and returns the new stats and a message.
@@ -47,11 +47,17 @@ So we need a **"Do the same as last week"** button, and the game must save after
 1. **Done: the pixel campus.** You can walk around, and every place opens a window.
 2. **Finish the Java rules.** The other activities, playing one slot, days and weeks, exams, events.
 3. **Save games and the API.** React needs these to talk to Java.
-4. **Connect one place.** Library, self-study, Java, new stats on the screen. When this works, the
-   hardest part is done.
-5. **Connect all the other places,** then the clock, stat bars and event cards.
-6. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
-7. **Polish.** A tea stall and rickshaw of our own, Bangla signs, sound, night-time lighting.
+4. **Done: connect the first places.** The library, classroom and your room now ask Java to run
+   self-study, attend class and sleep (`POST /api/actions`), and the bars show the real energy and
+   health. For now there is one ready-made student, Rafi, who is lost when the server restarts.
+5. **Done: inside the buildings.** Press E at a door to walk into it. Every building has its own room:
+   desks and a blackboard in the classroom, bookshelves in the library, beds in your room, and so on.
+   The club room has five clubs: Sports Club, Developer Hub, Computer Club, App Forum and EEE Club.
+   Every room is 20 x 11 tiles, so it fills the screen. Press E at a thing inside (the bed, a desk, a club)
+   to do what it is for. Walk out of the door to go back.
+6. **Connect all the other places,** then the clock, stat bars and event cards.
+7. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
+8. **Polish.** A tea stall and rickshaw of our own, Bangla signs, sound, night-time lighting.
 
 ## Where the code is
 Everything is in `frontend/src/`.
@@ -59,19 +65,29 @@ Everything is in `frontend/src/`.
 | File | What it does |
 | --- | --- |
 | `game/campusMap.js` | The map: buildings, paths, trees, and what you can do in each place |
-| `game/CampusScene.js` | Walking, walls, the camera and "Press E" |
+| `game/CampusScene.js` | The campus: walls, the camera, the small map and "Press E" |
+| `game/interiors.js` | The inside of each building: furniture, people, and the spots where E does something |
+| `game/InteriorScene.js` | Shows one room, and takes the player back out through the door |
+| `game/player.js` | The walking student, used on the campus and in every room |
 | `game/CampusGame.jsx` | Puts Phaser inside a React page |
 | `game/bus.js` | Carries messages between Phaser and React |
 | `pages/CampusPage.jsx` | The campus page |
-| `components/PlaceWindow.jsx` | The window that opens when you enter a place |
-| `assets/campus-tiles.png` | All the pictures: 486 tiles of 16 x 16 pixels |
+| `components/PlaceWindow.jsx` | The wooden window that opens when you press E at a place or a thing |
+| `components/StatusPanel.jsx` | The small wooden panel in the top-left: health, energy, stress, money, time |
+| `index.css` | The pixel frames (`pixel-panel`, `pixel-slot`) used by the windows and buttons |
+| `assets/ui/` | The panel, bar and button pictures, and the icons in `assets/ui/icons/` |
+| `assets/campus-tiles.png` | The campus pictures: 486 tiles of 16 x 16 pixels |
+| `assets/rooms/` | The pictures for inside the buildings: floors and walls, and one file per piece of furniture |
 
 ### Try changing something
-- **Walk faster:** change `WALKING_SPEED` in `CampusScene.js`.
+- **Walk faster:** change `WALKING_SPEED` in `player.js`.
 - **Move a building:** change its `x` and `y` in `BUILDINGS` in `campusMap.js`.
-- **Use another character:** add 81 to each number in `STANDING` in `CampusScene.js`.
+- **Use another character:** add 81 to each number in `STANDING` in `player.js`.
+- **Move furniture:** change its `x` and `y` in `ROOMS` in `interiors.js`. To add a new piece, copy its picture
+  from the pack's `furniture/` folder into `assets/rooms/furniture/` and add its size to `SOLID` or `FLAT`.
 
-After changing the map, run `npm test`. It checks that the player can still walk to every place.
+After changing the map or a room, run `npm test`. It checks that the player can still walk to every place,
+and to every spot inside each room.
 
 ## Phaser words to know
 | Word | Meaning |
@@ -85,7 +101,19 @@ After changing the map, run `npm test`. It checks that the player can still walk
 | **Tilemap** | A big map made from small square pictures |
 
 ## Art
-The pictures are Kenney's "RPG Urban Pack" (kenney.nl/assets/rpg-urban-pack). It is free to use (CC0 licence).
+Almost all the pictures are free to use (CC0 licence):
+- The campus: Kenney's "RPG Urban Pack" (kenney.nl/assets/rpg-urban-pack), 16 x 16 pixel tiles.
+- Inside the buildings: JaiGod's "RPG Pixel Pack" (github.com/JaiGod/rpg-pixel-pack): the interior tileset
+  and 48 pieces of furniture, 32 x 32 pixel tiles. The pack is twice as detailed as the campus, so inside
+  a building the student and the other people are drawn twice as big.
+  The blackboard is drawn by the code, because the pack has none.
+- The windows and the status panel: the wooden panel, bars and button slots are also from the RPG Pixel Pack
+  (its `assets/ui/` folder, CC0).
+
+One exception: the six icons in `assets/ui/icons/` (heart, lightning, fire, coin, hourglass, book) were cut out
+of a downloaded "pixel art game collection" icon sheet from a stock picture site. Those sites usually ask for
+a credit line. **Still to do:** find the site and the author, and write their credit here. Only the small
+icons are in the project, never the original EPS or JPG files.
 
 ## Things to watch out for
 - **Typing in React:** Phaser holds on to the keys it uses, so letters like W, A, S, D and E may not type
