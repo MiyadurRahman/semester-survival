@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import tilesImage from "../assets/campus-tiles.png";
 import { bus } from "./bus.js";
 import { buildCampus, FOOTBALL_FIELD, MAP_HEIGHT, MAP_WIDTH, PLACES, START, TILE } from "./campusMap.js";
-import { addPlayer, stand, walk } from "./player.js";
+import { addPlayer, applyPlayerDressColor, stand, walk } from "./player.js";
 
 const ZOOM = 3;
 const DOOR_DISTANCE = 20;
@@ -33,10 +33,17 @@ export default class CampusScene extends Phaser.Scene {
     this.createMinimap();
 
     bus.on("leave-place", this.leavePlace, this);
+    bus.on("player-appearance-changed", this.updateAppearance, this);
     // Destroying the whole game sends DESTROY, not SHUTDOWN. Without this, a dead scene keeps listening.
-    this.events.once(Phaser.Scenes.Events.DESTROY, () => bus.off("leave-place", this.leavePlace, this));
-    // Coming back out of a building: forget the keys that were held down inside
-    this.events.on(Phaser.Scenes.Events.WAKE, () => this.input.keyboard.resetKeys());
+    this.events.once(Phaser.Scenes.Events.DESTROY, () => {
+      bus.off("leave-place", this.leavePlace, this);
+      bus.off("player-appearance-changed", this.updateAppearance, this);
+    });
+    // Coming back out of a building: forget the keys that were held down inside and sync outfit color
+    this.events.on(Phaser.Scenes.Events.WAKE, () => {
+      this.input.keyboard.resetKeys();
+      applyPlayerDressColor(this, this.player, this.registry.get("dressColor"));
+    });
   }
 
   // Phaser calls this about 60 times a second.
@@ -100,7 +107,13 @@ export default class CampusScene extends Phaser.Scene {
   }
 
   createPlayer(solidLayers) {
-    this.player = addPlayer(this, centreOf(START.x), centreOf(START.y), solidLayers);
+    this.player = addPlayer(
+      this,
+      centreOf(START.x),
+      centreOf(START.y),
+      solidLayers,
+      this.registry.get("dressColor"),
+    );
 
     this.physics.world.setBounds(0, 0, MAP_WIDTH * TILE, MAP_HEIGHT * TILE);
     this.cameras.main
@@ -196,6 +209,10 @@ export default class CampusScene extends Phaser.Scene {
     const distance = Phaser.Math.Distance.Between(
       this.player.x, this.player.y, centreOf(place.doorX), centreOf(place.doorY));
     return distance < DOOR_DISTANCE;
+  }
+
+  updateAppearance({ dressColor }) {
+    applyPlayerDressColor(this, this.player, dressColor);
   }
 
   leavePlace() {

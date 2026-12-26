@@ -42,3 +42,31 @@ body {
 .pixel-icon {
   image-rendering: pixelated;
 }
+
+@keyframes platform-pulse {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.22);
+  }
+}
+
+.platform-pulse {
+  animation: platform-pulse 520ms ease-out forwards;
+}
+
+@keyframes float-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.float-bob {
+  animation: float-bob 2.8s ease-in-out infinite;
+}

@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import tilesetImage from "../assets/rooms/interior_tileset.png";
 import { bus } from "./bus.js";
 import { buildRoom, ROOM_TILE as TILE, WALL_COLOUR } from "./interiors.js";
-import { addPlayer, stand, walk } from "./player.js";
+import { addPlayer, applyPlayerDressColor, stand, walk } from "./player.js";
 
 // Every furniture picture, by its file name: { "../assets/rooms/furniture/bed_medical.png": url, ... }
 const FURNITURE = import.meta.glob("../assets/rooms/furniture/*.png", { eager: true, import: "default" });
@@ -45,7 +45,13 @@ export default class InteriorScene extends Phaser.Scene {
     this.addPeople(room.people);
 
     // The player starts just inside the door, facing into the room
-    this.player = addPlayer(this, centreOf(room.door.x), centreOf(room.door.y - 1), [solid]);
+    this.player = addPlayer(
+      this,
+      centreOf(room.door.x),
+      centreOf(room.door.y - 1),
+      [solid],
+      this.registry.get("dressColor"),
+    );
     this.player.setScale(PEOPLE_SCALE);
     this.player.facing = "up";
     stand(this.player);
@@ -58,10 +64,12 @@ export default class InteriorScene extends Phaser.Scene {
 
     this.keys = this.input.keyboard.addKeys("UP,DOWN,LEFT,RIGHT,W,A,S,D,E");
     bus.on("leave-place", this.leaveSpot, this);
+    bus.on("player-appearance-changed", this.updateAppearance, this);
     // SHUTDOWN comes when the player walks out, DESTROY when the whole game closes
     const cleanUp = () => {
       this.scale.off("resize", this.fitCamera, this);
       bus.off("leave-place", this.leaveSpot, this);
+      bus.off("player-appearance-changed", this.updateAppearance, this);
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanUp);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanUp);
     };
@@ -188,6 +196,10 @@ export default class InteriorScene extends Phaser.Scene {
   isNear(spot) {
     const distance = Phaser.Math.Distance.Between(this.player.x, this.player.y, centreOf(spot.x), centreOf(spot.y));
     return distance < SPOT_DISTANCE;
+  }
+
+  updateAppearance({ dressColor }) {
+    applyPlayerDressColor(this, this.player, dressColor);
   }
 
   leaveSpot() {

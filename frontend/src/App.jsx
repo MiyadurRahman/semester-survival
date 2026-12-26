@@ -6,13 +6,26 @@ import CharacterSetupPage from "./pages/CharacterSetupPage.jsx";
 // Phaser is big, so it is only downloaded when the player enters the campus.
 const CampusPage = lazy(() => import("./pages/CampusPage.jsx"));
 
+const PROFILE_STORAGE_KEY = "semester-survival:player-profile";
+
+function loadSavedProfile() {
+  try {
+    const raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!raw) return { playerName: "", dressColor: "#e11d48" };
+    const parsed = JSON.parse(raw);
+    return {
+      playerName: typeof parsed.playerName === "string" ? parsed.playerName.slice(0, 24) : "",
+      dressColor: typeof parsed.dressColor === "string" ? parsed.dressColor : "#e11d48",
+    };
+  } catch {
+    return { playerName: "", dressColor: "#e11d48" };
+  }
+}
+
 export default function App() {
   const [status, setStatus] = useState("checking");
   const [page, setPage] = useState("front"); // "front" | "setup" | "campus"
-  const [playerProfile, setPlayerProfile] = useState({
-    playerName: "",
-    dressColor: "#e11d48",
-  });
+  const [playerProfile, setPlayerProfile] = useState(loadSavedProfile);
 
   const checkHealth = useCallback(() => {
     setStatus("checking");
@@ -56,6 +69,11 @@ export default function App() {
             onBack={() => setPage("front")}
             onConfirm={(profile) => {
               setPlayerProfile(profile);
+              try {
+                window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+              } catch {
+                // Ignore storage errors (private mode / quota)
+              }
               setPage("campus");
             }}
         />
