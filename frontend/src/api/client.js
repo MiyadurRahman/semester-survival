@@ -12,4 +12,16 @@ export async function getHealth() {
   return res.data;
 }
 
+/** How the student is doing: stats, money, the time of day and each course. */
+export async function getStudent() {
+  const res = await client.get("/student");
+  return res.data;
+}
+
+/** Asks Java to do one activity. Sleep needs no course. Answers with a message and the new student. */
+export async function doActivity(activity, course) {
+  const res = await client.post("/actions", { activity, course });
+  return res.data;
+}
+
 export default client;
