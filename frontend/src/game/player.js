@@ -1,14 +1,145 @@
 import Phaser from "phaser";
 
 const WALKING_SPEED = 90;
+const TILE = 16;
 
 // The character's standing pictures in campus-tiles.png. The two walking pictures are one and two rows below each.
 const STANDING = { left: 23, down: 24, up: 25, right: 26 };
 const TILES_PER_ROW = 27;
+const DIRECTIONS = ["left", "down", "up", "right"];
+const PLAYER_TEXTURE = "player-custom";
+const PLAYER_FRAMES = { left: 0, down: 1, up: 2, right: 3 };
+const DEFAULT_DRESS_COLOR = "#e11d48";
+const SHADE_FACTOR = 0.78;
+
+function hexToRgb(hex) {
+  if (typeof hex !== "string") return hexToRgb(DEFAULT_DRESS_COLOR);
+  const cleaned = hex.trim().replace(/^#/, "");
+  const full =
+    cleaned.length === 3
+      ? cleaned
+          .split("")
+          .map((ch) => ch + ch)
+          .join("")
+      : cleaned;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return hexToRgb(DEFAULT_DRESS_COLOR);
+  return [
+    parseInt(full.slice(0, 2), 16),
+    parseInt(full.slice(2, 4), 16),
+    parseInt(full.slice(4, 6), 16),
+  ];
+}
+
+function normalizeHex(hex) {
+  const [r, g, b] = hexToRgb(hex);
+  const part = (v) => v.toString(16).padStart(2, "0");
+  return `#${part(r)}${part(g)}${part(b)}`;
+}
+
+// Matches every green shirt pixel even if the browser applies PNG gAMA / Display-P3 color shifting.
+// In all 12 student frames, every non-shirt pixel has g - r <= -2, while shirt pixels have g - r >= +60.
+function isShirtPixel(r, g, b, a) {
+  return a >= 128 && g - r > 30 && g > b;
+}
+
+function buildRecoloredPlayerCanvas(sourceImage, dressHex) {
+  const canvas = document.createElement("canvas");
+  canvas.width = DIRECTIONS.length * TILE;
+  canvas.height = 3 * TILE;
+
+  const ctx = canvas.getContext("2d", { willReadFrequently: true, colorSpace: "srgb" });
+  ctx.imageSmoothingEnabled = false;
+
+  DIRECTIONS.forEach((direction, col) => {
+    const base = STANDING[direction];
+    for (let row = 0; row < 3; row++) {
+      const tileIndex = base + row * TILES_PER_ROW;
+      const sx = (tileIndex % TILES_PER_ROW) * TILE;
+      const sy = Math.floor(tileIndex / TILES_PER_ROW) * TILE;
+      ctx.drawImage(sourceImage, sx, sy, TILE, TILE, col * TILE, row * TILE, TILE, TILE);
+    }
+  });
+
+  const main = hexToRgb(dressHex);
+  const shadow = main.map((v) => Math.max(0, Math.min(255, Math.round(v * SHADE_FACTOR))));
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = imageData.data;
+
+  // Find brightness range dynamically so PNG gamma correction never misses shadow pixels.
+  let minG = 255;
+  let maxG = 0;
+  const shirtIndices = [];
+  for (let i = 0; i < data.length; i += 4) {
+    if (isShirtPixel(data[i], data[i + 1], data[i + 2], data[i + 3])) {
+      shirtIndices.push(i);
+      if (data[i + 1] < minG) minG = data[i + 1];
+      if (data[i + 1] > maxG) maxG = data[i + 1];
+    }
+  }
+
+  const splitG = (minG + maxG) / 2;
+  const hasTwoShades = maxG - minG > 4;
+
+  for (const i of shirtIndices) {
+    const color = hasTwoShades && data[i + 1] < splitG ? shadow : main;
+    data[i] = color[0];
+    data[i + 1] = color[1];
+    data[i + 2] = color[2];
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+  return canvas;
+}
+
+/** Ensures the custom-colored player spritesheet and walk animations exist. NPCs keep using "tiles". */
+export function ensurePlayerTexture(scene, dressColor) {
+  const targetHex = normalizeHex(dressColor || scene.registry.get("dressColor") || DEFAULT_DRESS_COLOR);
+  const appliedHex = scene.registry.get("appliedDressColor");
+
+  if (scene.textures.exists(PLAYER_TEXTURE) && appliedHex === targetHex) {
+    return PLAYER_TEXTURE;
+  }
+
+  const sourceImage = scene.textures.get("tiles").getSourceImage();
+  const sheetCanvas = buildRecoloredPlayerCanvas(sourceImage, targetHex);
+
+  for (const direction of DIRECTIONS) {
+    const key = `walk-${direction}`;
+    if (scene.anims.exists(key)) scene.anims.remove(key);
+  }
+  if (scene.textures.exists(PLAYER_TEXTURE)) scene.textures.remove(PLAYER_TEXTURE);
+
+  scene.textures.addSpriteSheet(PLAYER_TEXTURE, sheetCanvas, {
+    frameWidth: TILE,
+    frameHeight: TILE,
+  });
+
+  DIRECTIONS.forEach((direction, col) => {
+    scene.anims.create({
+      key: `walk-${direction}`,
+      frames: scene.anims.generateFrameNumbers(PLAYER_TEXTURE, {
+        frames: [col + DIRECTIONS.length, col, col + 2 * DIRECTIONS.length, col],
+      }),
+      frameRate: 8,
+      repeat: -1,
+    });
+  });
+
+  scene.registry.set("appliedDressColor", targetHex);
+  return PLAYER_TEXTURE;
+}
+
+/** Updates an existing player sprite when the dress color changes. */
+export function applyPlayerDressColor(scene, player, dressColor) {
+  if (!player) return;
+  const textureKey = ensurePlayerTexture(scene, dressColor);
+  player.setTexture(textureKey, PLAYER_FRAMES[player.facing ?? "down"]);
+}
 
 /** Adds the walking student to a scene. The campus and every room use the same one. */
-export function addPlayer(scene, x, y, solidLayers) {
-  const player = scene.physics.add.sprite(x, y, "tiles", STANDING.down);
+export function addPlayer(scene, x, y, solidLayers, dressColor) {
+  const textureKey = ensurePlayerTexture(scene, dressColor);
+  const player = scene.physics.add.sprite(x, y, textureKey, PLAYER_FRAMES.down);
   player.body.setSize(10, 8).setOffset(3, 8); // only the feet bump into things
   player.setCollideWorldBounds(true);
   player.facing = "down";
@@ -18,19 +149,6 @@ export function addPlayer(scene, x, y, solidLayers) {
     scene.physics.add.collider(player, layer);
   }
 
-  // Animations belong to the whole game, so they are made only once.
-  for (const [direction, standing] of Object.entries(STANDING)) {
-    if (!scene.anims.exists(`walk-${direction}`)) {
-      scene.anims.create({
-        key: `walk-${direction}`,
-        frames: scene.anims.generateFrameNumbers("tiles", {
-          frames: [standing + TILES_PER_ROW, standing, standing + 2 * TILES_PER_ROW, standing],
-        }),
-        frameRate: 8,
-        repeat: -1,
-      });
-    }
-  }
   return player;
 }
 
@@ -59,5 +177,5 @@ export function walk(player, keys) {
 export function stand(player) {
   player.setVelocity(0, 0);
   player.anims.stop();
-  player.setFrame(STANDING[player.facing]);
+  player.setFrame(PLAYER_FRAMES[player.facing ?? "down"]);
 }
