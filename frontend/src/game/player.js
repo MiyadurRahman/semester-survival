@@ -149,7 +149,48 @@ export function addPlayer(scene, x, y, solidLayers, dressColor) {
     scene.physics.add.collider(player, layer);
   }
 
+  addNameTag(scene, player);
   return player;
+}
+
+/** The name the player typed on the setup page, floating above their head. */
+function addNameTag(scene, player) {
+  const name = scene.registry.get("playerName") ?? "";
+  const text = scene.add.text(0, 0, name, {
+    fontFamily: "monospace",
+    fontSize: "6px",
+    fontStyle: "bold",
+    color: "#fef3c7",
+    resolution: 6, // sharp letters when the camera zooms in
+  });
+
+  // A little wooden sign, drawn pixel by pixel like the buttons of the pixel UI. 0,0 is the tip of the arrow.
+  const width = 2 * Math.ceil((text.width + 6) / 2); // even, so the arrow sits in the middle
+  const height = Math.ceil(text.height) + 2;
+  const left = -width / 2;
+  const top = -3 - height;
+  const sign = scene.add.graphics();
+  sign.fillStyle(0x1a0f08).fillRect(left - 1, top - 1, width + 2, height + 2); // dark outline
+  sign.fillStyle(0x6b4423).fillRect(left, top, width, height); // wood
+  sign.fillStyle(0x9a6a3a).fillRect(left, top, width, 1); // light top edge
+  sign.fillStyle(0x4a2e17).fillRect(left, top + height - 1, width, 1); // shadow at the bottom
+  sign.fillStyle(0x1a0f08).fillRect(-2, -2, 5, 1).fillRect(-1, -1, 3, 1).fillRect(0, 0, 1, 1); // arrow outline
+  sign.fillStyle(0x4a2e17).fillRect(-1, -2, 3, 1).fillRect(0, -1, 1, 1); // inside of the arrow
+  text.setOrigin(0.5).setPosition(0, top + height / 2);
+
+  player.nameTag = scene.add
+    .container(player.x, player.y, [sign, text])
+    .setVisible(name !== "")
+    .setDepth(100000); // always in front of furniture and people
+
+  // After the physics has moved the player this frame, so the tag doesn't trail behind
+  const follow = () => {
+    player.nameTag.setScale(player.scaleX); // inside rooms the player is drawn bigger
+    player.nameTag.setPosition(player.x, player.y - player.displayHeight / 2);
+  };
+  scene.events.on(Phaser.Scenes.Events.POST_UPDATE, follow);
+  // A room's scene is started again on every visit, so don't keep the old listener
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.POST_UPDATE, follow));
 }
 
 /** Moves the player with the arrow keys or WASD. Call it from the scene's update(). */

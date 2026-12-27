@@ -51,7 +51,7 @@ export default class CampusScene extends Phaser.Scene {
     walk(this.player, this.keys);
 
     const place = PLACES.find((p) => this.isNear(p));
-    this.hint.setVisible(Boolean(place)).setPosition(this.player.x, this.player.y - 14);
+    this.hint.setVisible(Boolean(place)).setPosition(this.player.x, this.player.y - 30); // above the name tag
 
     if (place && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
       stand(this.player);
@@ -175,7 +175,7 @@ export default class CampusScene extends Phaser.Scene {
     this.minimap.setMask(maskShape.createGeometryMask());
 
     // 4. Hide the "Press E" hint from the minimap
-    this.minimap.ignore(this.hint);
+    this.minimap.ignore([this.hint, this.player.nameTag]);
 
     // 5. Crisp round border using a 1x zoom UI camera
     const border = this.add.graphics().setScrollFactor(0).setDepth(1000);
