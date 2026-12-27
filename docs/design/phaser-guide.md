@@ -58,9 +58,20 @@ So we need a **"Do the same as last week"** button, and the game must save after
 6. **Done: connect all the other places.** All 13 Java activities are connected: every spot inside a building
    and the tea stall, notice board and football field. When a game rule says no ("The club only meets in the
    afternoon"), the window shows the reason and the clock does not move. The first club visit makes you a member.
-   Next: the clock, days and weeks, and event cards.
-7. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
-8. **Polish.** A tea stall and rickshaw of our own, Bangla signs, sound, night-time lighting.
+7. **Done: a task for every activity.** Inside a building, every spot has a yellow arrow, its name and a glow on
+   the floor, and a banner lists what there is to do. Every activity needs a small task, not one click:
+   - quiz: class (about the course), adda (what to say to a friend), the doctor (health), the club
+   - focus: self-study and group study (click the notes, not the phones)
+   - typing: the assignment and the lab (type lines of Java)
+   - math: tuition (the child's sums) · find: the notice board (click the tuition offers)
+   - timing: exercise, sleep and the phone (press when the marker is in the green)
+
+   The score, from 0 to 1, goes to Java with the activity. A better score gives more of the good part (knowledge,
+   energy, pay, health, friends, stress relief); a score of 0 still gives 40%, and costs stay the same.
+   If a rule says no right now ("The club only meets in the afternoon"), the window says so before the task.
+8. **Then:** the clock, days and weeks, and event cards.
+9. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
+10. **Polish.** A tea stall and rickshaw of our own, Bangla signs, sound, night-time lighting.
 
 ## Where the code is
 Everything is in `frontend/src/`.
@@ -78,6 +89,8 @@ Everything is in `frontend/src/`.
 | `pages/CampusPage.jsx` | The campus page |
 | `components/PlaceWindow.jsx` | The wooden window that opens when you press E at a place or a thing |
 | `components/StatusPanel.jsx` | The small wooden panel in the top-left: health, energy, stress, money, time |
+| `tasks/` | The task screens (`QuizTask`, `FocusTask`, `TypingTask`, `MathTask`, `FindTask`, `TimingTask`) and their rules in plain `.js` files, with tests |
+| `tasks/questions.js` | The quiz questions: each course, and CHAT, HEALTH, CLUB. Add more here: the right answer goes first |
 | `index.css` | The pixel frames (`pixel-panel`, `pixel-slot`) used by the windows and buttons |
 | `assets/ui/` | The panel, bar and button pictures, and the icons in `assets/ui/icons/` |
 | `assets/campus-tiles.png` | The campus pictures: 486 tiles of 16 x 16 pixels |

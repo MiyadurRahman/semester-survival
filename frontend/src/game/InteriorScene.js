@@ -50,6 +50,7 @@ export default class InteriorScene extends Phaser.Scene {
     this.player.facing = "up";
     stand(this.player);
     this.addLabels(room);
+    this.addSpotMarkers(room);
 
     this.physics.world.setBounds(0, 0, room.width * TILE, room.height * TILE);
     this.cameras.main.setBackgroundColor(WALL_COLOUR);
@@ -87,10 +88,16 @@ export default class InteriorScene extends Phaser.Scene {
       .setVisible(Boolean(spot))
       .setText(spot ? `Press E: ${spot.label}` : "")
       .setPosition(this.player.x, this.player.y - TILE * 0.75);
+    // At a spot, its own arrow and name step aside for the "Press E" hint
+    for (const marker of this.markers) {
+      marker.arrow.setVisible(marker.spot !== spot);
+      marker.name.setVisible(marker.spot !== spot);
+    }
 
     if (spot && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
       stand(this.player);
       this.scene.pause();
+      this.input.keyboard.disableGlobalCapture(); // so W, A, S, D and E can be typed in the window
       bus.emit("enter-place", { name: this.place.name, spot: spot.label, only: spot.actions });
     }
   }
@@ -169,6 +176,51 @@ export default class InteriorScene extends Phaser.Scene {
   }
 
   /**
+   * Shows where to go: every spot gets a glow on the floor, a bouncing arrow and its name.
+   * When the player enters, a banner lists everything there is to do in the room.
+   */
+  addSpotMarkers(room) {
+    const nameStyle = {
+      fontFamily: "monospace",
+      fontSize: "10px",
+      color: "#fef3c7",
+      backgroundColor: "#3b2412d9",
+      padding: { x: 3, y: 1 },
+      resolution: 4,
+    };
+    this.markers = room.spots.map((spot) => {
+      const x = centreOf(spot.x);
+      const y = centreOf(spot.y);
+      const glow = this.add.ellipse(x, y + 10, 26, 12, 0xfde047, 0.45).setDepth(2);
+      this.tweens.add({ targets: glow, alpha: 0.12, duration: 700, yoyo: true, repeat: -1 });
+
+      const arrow = this.add
+        .text(x, y - 20, "▼", { fontSize: "14px", color: "#fde047", stroke: "#3b2412", strokeThickness: 3, resolution: 4 })
+        .setOrigin(0.5)
+        .setDepth(ON_TOP - 2);
+      this.tweens.add({ targets: arrow, y: y - 25, duration: 500, yoyo: true, repeat: -1, ease: "Sine.inOut" });
+
+      const name = this.add.text(x, y - 36, spot.label, nameStyle).setOrigin(0.5).setDepth(ON_TOP - 2);
+      return { spot, arrow, name };
+    });
+
+    const banner = this.add
+      .text((room.width * TILE) / 2, TILE, `Things to do here: ${room.spots.map((s) => s.label).join(" · ")}`, {
+        fontFamily: "monospace",
+        fontSize: "12px",
+        color: "#fef3c7",
+        backgroundColor: "#3b2412ee",
+        padding: { x: 8, y: 5 },
+        align: "center",
+        wordWrap: { width: 420 }, // narrow enough to stay clear of the status panel
+        resolution: 4,
+      })
+      .setOrigin(0.5)
+      .setDepth(ON_TOP);
+    this.tweens.add({ targets: banner, alpha: 0, delay: 4500, duration: 800, onComplete: () => banner.destroy() });
+  }
+
+  /**
    * Shows the whole room as big as fits on the screen. The zoom is a whole number (2 on a laptop, 3 on a big
    * screen), because pixel art looks uneven at in-between sizes.
    */
@@ -188,6 +240,7 @@ export default class InteriorScene extends Phaser.Scene {
   leaveSpot() {
     if (this.scene.isPaused()) {
       this.input.keyboard.resetKeys();
+      this.input.keyboard.enableGlobalCapture();
       this.scene.resume();
     }
   }

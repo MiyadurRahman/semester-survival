@@ -88,6 +88,15 @@ class GameServiceTest {
     }
 
     @Test
+    void theStudentSaysWhatIsBlockedBeforeTheTask() {
+        var blocked = game.view().blocked();
+
+        assertThat(blocked).containsEntry(ActivityType.TUITION, "You don't have a tuition job yet");
+        assertThat(blocked).doesNotContainKey(ActivityType.CLUB); // not a member yet, but the first visit joins
+        assertThat(blocked).doesNotContainKey(ActivityType.SELF_STUDY);
+    }
+
+    @Test
     void theFirstClubVisitMakesYouAMember() {
         assertThat(game.act(ActivityType.CLUB, null).message()).isEqualTo("The club only meets in the afternoon");
 
@@ -95,6 +104,25 @@ class GameServiceTest {
         game.act(ActivityType.SLEEP, null); // noon
 
         assertThat(game.act(ActivityType.CLUB, null).message()).isEqualTo("Spent the afternoon with the club: +1 CV point");
+    }
+
+    @Test
+    void aBetterQuizScoreTeachesMore() {
+        double perfect = new GameService().act(ActivityType.ATTEND_CLASS, Course.OOP, 1.0).student().courses().getFirst().knowledge();
+        double zero = new GameService().act(ActivityType.ATTEND_CLASS, Course.OOP, 0.0).student().courses().getFirst().knowledge();
+
+        assertThat(zero).isPositive(); // a bad quiz still teaches a little
+        assertThat(zero).isCloseTo(perfect * 0.4, org.assertj.core.data.Offset.offset(0.01));
+    }
+
+    @Test
+    void aBadTaskGivesASmallerReward() {
+        game.act(ActivityType.SELF_STUDY, Course.OOP); // morning: 80 -> 68 energy
+
+        ActionResult nap = game.act(ActivityType.SLEEP, null, 0.0); // noon nap, but a bad task: 40% of +20
+
+        assertThat(nap.message()).isEqualTo("Took a nap: +8 energy");
+        assertThat(nap.student().energy()).isEqualTo(76);
     }
 
     @Test

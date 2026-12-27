@@ -22,6 +22,10 @@ public final class GameRules {
     public static final int DAY_SCHOLAR_STARTING_MONEY = 3000;
     public static final int MESS_STARTING_MONEY = 8000;
 
+    // Each activity has a small task (a quiz, typing...). Its score, from 0 to 1, scales the result.
+    // Even a score of 0 still gives this much, so a bad try is never a complete waste.
+    public static final double TASK_LOWEST_RESULT = 0.4;
+
     // Friends make stress easier to handle, loneliness makes it worse
     public static final int LONELY_BELOW = 15;
     public static final double LONELY_STRESS = 1.25;

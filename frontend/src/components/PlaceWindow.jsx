@@ -1,7 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { doActivity } from "../api/client.js";
 import book from "../assets/ui/icons/book.png";
 import { actionsFor } from "../game/actions.js";
+import FindTask from "../tasks/FindTask.jsx";
+import FocusTask from "../tasks/FocusTask.jsx";
+import MathTask from "../tasks/MathTask.jsx";
+import QuizTask from "../tasks/QuizTask.jsx";
+import TimingTask from "../tasks/TimingTask.jsx";
+import TypingTask from "../tasks/TypingTask.jsx";
+
+// The task that runs before each kind of activity (the names are used in game/actions.js)
+const TASKS = { quiz: QuizTask, focus: FocusTask, typing: TypingTask, math: MathTask, find: FindTask, timing: TimingTask };
 
 // The buttons are wooden slots from the RPG Pixel Pack (see .pixel-slot in index.css). They turn gold on hover.
 const button = "pixel-slot px-3 py-1 text-sm";
@@ -15,6 +24,7 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
   const dialog = useRef(null);
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [task, setTask] = useState(null); // the task being played: { activity, course, Task, props }
   const actions = actionsFor(place);
 
   useEffect(() => {
@@ -22,7 +32,8 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
     el.showModal();
 
     const handleKeyDown = (event) => {
-      if (event.key.toLowerCase() === "f") {
+      // F leaves, but not while typing an answer or a line of code
+      if (event.key.toLowerCase() === "f" && event.target.tagName !== "INPUT") {
         el.close();
       }
     };
@@ -31,40 +42,72 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  async function choose(activity, course) {
-    setBusy(true);
-    try {
-      const result = await doActivity(activity, course);
-      onChange(result.student);
-      setMessage(result.message);
-    } catch {
-      setMessage("Can't reach the server. Is Java running?");
-    } finally {
-      setBusy(false);
+  /** Asks Java to do the activity, with the task's score if there was a task. */
+  const send = useCallback(
+    async (activity, course, score, summary) => {
+      setBusy(true);
+      try {
+        const result = await doActivity(activity, course, score);
+        onChange(result.student);
+        setMessage(summary ? `${summary} · ${result.message}` : result.message);
+      } catch {
+        setMessage("Can't reach the server. Is Java running?");
+      } finally {
+        setBusy(false);
+      }
+    },
+    [onChange],
+  );
+
+  /** The player picked an activity (and a course): play its task first. */
+  function choose({ activity, label, task: taskName, topic, hint }, course) {
+    setMessage(null);
+    if (!taskName) {
+      send(activity, course?.id);
+      return;
     }
+    // A course quiz asks about that course; the other quizzes have their own topic
+    const props = { topic: topic ?? course?.id, title: course?.code ?? label, hint };
+    setTask({ activity, course: course?.id, Task: TASKS[taskName], props });
   }
+
+  const taskDone = useCallback(
+    (score, summary) => {
+      setTask(null);
+      send(task.activity, task.course, score, summary);
+    },
+    [task, send],
+  );
 
   return (
     <dialog
       ref={dialog}
       onClose={onLeave}
       aria-labelledby="place-name"
-      className="pixel-panel m-auto w-[26rem] bg-transparent p-2 text-center font-mono backdrop:bg-black/50"
+      className="pixel-panel m-auto w-104 bg-transparent p-2 text-center font-mono backdrop:bg-black/50"
     >
       <h2 id="place-name" className="text-2xl font-bold">{place.name}</h2>
       {place.spot && <p className="font-bold text-[#9a3412]">{place.spot}</p>}
 
-      {student && (
+      {student && task && <task.Task {...task.props} onDone={taskDone} />}
+
+      {student && !task && (
         <>
           <p className="mt-1 text-sm">
             {student.slot[0] + student.slot.slice(1).toLowerCase()} · Energy {student.energy} · Stress {student.stress}
           </p>
-          {actions.map(({ label, activity, needsCourse }) => (
-            <div key={activity} className="mt-4">
-              {needsCourse ? (
+          {actions.map((action) => (
+            <div key={action.activity} className="mt-4">
+              {student.blocked?.[action.activity] ? (
+                // A game rule says no right now: say why, instead of starting a task for nothing
+                <p className="text-sm">
+                  <span className="font-bold">{action.label}:</span>{" "}
+                  <span className="font-bold text-[#991b1b]">{student.blocked[action.activity]}</span>
+                </p>
+              ) : action.needsCourse ? (
                 <>
                   <p className="mb-2 flex items-center justify-center gap-2 font-bold">
-                    <img src={book} alt="" className="pixel-icon h-[33px]" /> {label}
+                    <img src={book} alt="" className="pixel-icon h-8.25" /> {action.label}
                   </p>
                   <div className="flex flex-wrap justify-center gap-2">
                     {student.courses.map((course) => (
@@ -72,7 +115,7 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
                         key={course.id}
                         title={course.title}
                         disabled={busy}
-                        onClick={() => choose(activity, course.id)}
+                        onClick={() => choose(action, course)}
                         className={button}
                       >
                         {course.code}
@@ -81,8 +124,8 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
                   </div>
                 </>
               ) : (
-                <button disabled={busy} onClick={() => choose(activity)} className={button}>
-                  {label}
+                <button disabled={busy} onClick={() => choose(action)} className={button}>
+                  {action.label}
                 </button>
               )}
             </div>

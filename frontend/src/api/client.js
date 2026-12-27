@@ -18,9 +18,12 @@ export async function getStudent() {
   return res.data;
 }
 
-/** Asks Java to do one activity. Sleep needs no course. Answers with a message and the new student. */
-export async function doActivity(activity, course) {
-  const res = await client.post("/actions", { activity, course });
+/**
+ * Asks Java to do one activity. Sleep needs no course. The score (0 to 1) is how well the player did
+ * the activity's task, like the class quiz. Answers with a message and the new student.
+ */
+export async function doActivity(activity, course, score) {
+  const res = await client.post("/actions", { activity, course, score });
   return res.data;
 }
 

@@ -14,7 +14,9 @@ public class VisitDoctor extends Activity {
     @Override
     protected String applyEffect(Student student, TimeSlot slot, double studyPower) {
         student.spend(GameRules.DOCTOR_COST);
-        student.change(StatType.HEALTH, GameRules.DOCTOR_HEALTH);
-        return "Visited the doctor: +" + GameRules.DOCTOR_HEALTH + " health, -Tk " + GameRules.DOCTOR_COST;
+        // Telling the doctor your symptoms clearly gets you better treatment
+        int health = scaled(GameRules.DOCTOR_HEALTH);
+        student.change(StatType.HEALTH, health);
+        return "Visited the doctor: +" + health + " health, -Tk " + GameRules.DOCTOR_COST;
     }
 }

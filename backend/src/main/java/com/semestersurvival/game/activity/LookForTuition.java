@@ -26,7 +26,8 @@ public class LookForTuition extends Activity {
 
     @Override
     protected String applyEffect(Student student, TimeSlot slot, double studyPower) {
-        if (random.nextDouble() < GameRules.CHANCE_TO_FIND_TUITION) {
+        // Searching the board well gives a better chance
+        if (random.nextDouble() < GameRules.CHANCE_TO_FIND_TUITION * taskResult()) {
             student.startTuitionJob();
             return "You found a tuition job!";
         }

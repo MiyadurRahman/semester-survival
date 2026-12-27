@@ -17,7 +17,8 @@ public class Sleep extends Activity {
             // The energy from a night's sleep arrives when the day ends, which comes with the week simulation.
             return "Went to bed early";
         }
-        student.change(StatType.ENERGY, GameRules.NAP_ENERGY);
-        return "Took a nap: +" + GameRules.NAP_ENERGY + " energy";
+        int energy = scaled(GameRules.NAP_ENERGY);
+        student.change(StatType.ENERGY, energy);
+        return "Took a nap: +" + energy + " energy";
     }
 }

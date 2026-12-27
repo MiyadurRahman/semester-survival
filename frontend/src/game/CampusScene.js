@@ -53,6 +53,7 @@ export default class CampusScene extends Phaser.Scene {
         this.scene.run("Interior", { place });
       } else {
         this.scene.pause();
+        this.input.keyboard.disableGlobalCapture(); // so W, A, S, D and E can be typed in the window
         bus.emit("enter-place", place);
       }
     }
@@ -202,6 +203,7 @@ export default class CampusScene extends Phaser.Scene {
     // resume() would also wake the campus while the player is inside a building, so check first
     if (this.scene.isPaused()) {
       this.input.keyboard.resetKeys();
+      this.input.keyboard.enableGlobalCapture();
       this.scene.resume();
     }
   }

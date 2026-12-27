@@ -23,7 +23,8 @@ public class Exercise extends Activity {
 
     @Override
     protected String applyEffect(Student student, TimeSlot slot, double studyPower) {
-        student.change(StatType.HEALTH, GameRules.EXERCISE_HEALTH);
-        return "Exercised on the field: you feel healthier";
+        int health = scaled(GameRules.EXERCISE_HEALTH);
+        student.change(StatType.HEALTH, health);
+        return "Exercised on the field: +" + health + " health";
     }
 }

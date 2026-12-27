@@ -14,7 +14,7 @@ public class Adda extends Activity {
     @Override
     protected String applyEffect(Student student, TimeSlot slot, double studyPower) {
         student.spend(GameRules.ADDA_COST);
-        student.change(StatType.SOCIAL, GameRules.ADDA_SOCIAL);
+        student.change(StatType.SOCIAL, scaled(GameRules.ADDA_SOCIAL));
         return "Adda with friends: you feel lighter. -Tk " + GameRules.ADDA_COST;
     }
 }

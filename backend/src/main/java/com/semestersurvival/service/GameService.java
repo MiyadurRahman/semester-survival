@@ -1,8 +1,10 @@
 package com.semestersurvival.service;
 
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -69,7 +71,23 @@ public class GameService {
         return new StudentView(student.getName(), slot,
                 student.get(StatType.ENERGY), student.get(StatType.STRESS),
                 student.get(StatType.HEALTH), student.get(StatType.SOCIAL),
-                student.getMoney(), courses);
+                student.getMoney(), courses, blocked());
+    }
+
+    /**
+     * The activities a game rule says no to right now, with the reason. The browser shows the reason
+     * before the player starts the task, so nobody plays a whole quiz for nothing.
+     */
+    private Map<ActivityType, String> blocked() {
+        Map<ActivityType, String> blocked = new EnumMap<>(ActivityType.class);
+        for (ActivityType type : ActivityType.values()) {
+            if (type == ActivityType.CLUB && !student.isClubMember()) {
+                continue; // not blocked: the first visit makes you a member
+            }
+            // Course.OOP only fills in the blank: no rule depends on which course it is
+            activityFor(type, Course.OOP).problem(student, slot).ifPresent(reason -> blocked.put(type, reason));
+        }
+        return blocked;
     }
 
     /**
@@ -78,6 +96,20 @@ public class GameService {
      * and the clock stays: the reason comes back as the message for the player.
      */
     public synchronized ActionResult act(ActivityType type, Course course) {
+        return act(type, course, null);
+    }
+
+    /**
+     * The same, after the player's task (like the class quiz).
+     *
+     * @param score how well the task went, from 0 to 1; null means there was no task, which counts as fully done
+     */
+    public synchronized ActionResult act(ActivityType type, Course course, Double score) {
+        // shortcut: the browser works out the score, so a player could cheat it; fine until there are real exams
+        double taskScore = score == null ? 1.0 : score;
+        if (taskScore < 0 || taskScore > 1) {
+            throw new IllegalArgumentException("The task score must be between 0 and 1");
+        }
         Activity activity = activityFor(type, course);
         if (type == ActivityType.CLUB) {
             student.joinClub(); // taking part in a club for the first time makes you a member
@@ -88,7 +120,7 @@ public class GameService {
             return new ActionResult(problem.get(), view());
         }
 
-        String message = activity.perform(student, slot);
+        String message = activity.perform(student, slot, taskScore);
         slot = next(slot);
         return new ActionResult(message, view());
     }
@@ -124,7 +156,7 @@ public class GameService {
 
     /** What the browser sees of the student. */
     public record StudentView(String name, TimeSlot slot, int energy, int stress, int health,
-            int social, int money, List<CourseView> courses) {
+            int social, int money, List<CourseView> courses, Map<ActivityType, String> blocked) {
     }
 
     /** One course, with how much the student knows of it (0 to 100). */

@@ -33,17 +33,20 @@ public class GameController {
         return game.view();
     }
 
-    /** For example {"activity": "SELF_STUDY", "course": "OOP"}. Sleep needs no course. */
+    /**
+     * For example {"activity": "ATTEND_CLASS", "course": "OOP", "score": 0.67}. Sleep needs no course.
+     * The score (0 to 1) is how well the player did the task, like the class quiz. Without it, it counts as 1.
+     */
     @PostMapping("/actions")
     public ActionResult act(@RequestBody ActionRequest request) {
         try {
-            return game.act(request.activity(), request.course());
+            return game.act(request.activity(), request.course(), request.score());
         } catch (IllegalArgumentException e) {
             // The player sent something wrong: answer 400, not a server error
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
     }
 
-    public record ActionRequest(ActivityType activity, Course course) {
+    public record ActionRequest(ActivityType activity, Course course, Double score) {
     }
 }

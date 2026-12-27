@@ -22,7 +22,9 @@ public class TuitionSession extends Activity {
 
     @Override
     protected String applyEffect(Student student, TimeSlot slot, double studyPower) {
-        student.earn(GameRules.TUITION_PAY);
-        return "Taught your student: +Tk " + GameRules.TUITION_PAY;
+        // A better lesson, a happier parent: the pay follows how well the task went
+        int pay = scaled(GameRules.TUITION_PAY);
+        student.earn(pay);
+        return "Taught your student: +Tk " + pay;
     }
 }

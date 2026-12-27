@@ -26,7 +26,7 @@ public class ClubActivity extends Activity {
 
     @Override
     protected String applyEffect(Student student, TimeSlot slot, double studyPower) {
-        student.change(StatType.SOCIAL, GameRules.CLUB_SOCIAL);
+        student.change(StatType.SOCIAL, scaled(GameRules.CLUB_SOCIAL));
         student.addCvPoint();
         return "Spent the afternoon with the club: +1 CV point";
     }

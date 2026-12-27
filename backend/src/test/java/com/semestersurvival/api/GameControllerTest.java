@@ -20,7 +20,7 @@ class GameControllerTest {
     void studyingChangesTheStudent() {
         int energyBefore = controller.student().energy();
 
-        var result = controller.act(new ActionRequest(ActivityType.SELF_STUDY, Course.OOP));
+        var result = controller.act(new ActionRequest(ActivityType.SELF_STUDY, Course.OOP, null));
 
         assertThat(result.student().energy()).isLessThan(energyBefore);
         assertThat(controller.student().energy()).isEqualTo(result.student().energy());
@@ -28,7 +28,14 @@ class GameControllerTest {
 
     @Test
     void aMissingCourseIsTheBrowsersMistake() {
-        assertThatThrownBy(() -> controller.act(new ActionRequest(ActivityType.ATTEND_CLASS, null)))
+        assertThatThrownBy(() -> controller.act(new ActionRequest(ActivityType.ATTEND_CLASS, null, null)))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+    }
+
+    @Test
+    void aScoreAboveOneIsTheBrowsersMistake() {
+        assertThatThrownBy(() -> controller.act(new ActionRequest(ActivityType.ATTEND_CLASS, Course.OOP, 1.5)))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
     }
