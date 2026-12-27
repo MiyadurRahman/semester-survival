@@ -91,12 +91,7 @@ export default class InteriorScene extends Phaser.Scene {
     if (spot && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
       stand(this.player);
       this.scene.pause();
-      bus.emit("enter-place", {
-        name: this.place.name,
-        spot: spot.label,
-        only: spot.actions ?? [],
-        activities: spot.comingSoon ?? [],
-      });
+      bus.emit("enter-place", { name: this.place.name, spot: spot.label, only: spot.actions });
     }
   }
 

@@ -64,7 +64,7 @@ const HEIGHT = 11;
  *   signs      are name boards, at the centre of (x, y)
  *   balls      are drawn by the code, because the pack has no sports gear
  *   people     stand or sit, and are solid too
- *   spots      are floor tiles where pressing E does something: a Java action, or a list of what is coming
+ *   spots      are floor tiles where pressing E offers some of the place's Java actions (see actions.js)
  */
 const ROOMS = {
   Classroom: {
@@ -100,8 +100,8 @@ const ROOMS = {
     people: [["blackHair", "down", 10, 2], ["redHair", "down", 4, 6], ["redHair", "down", 15, 6], ["blackHair", "down", 16, 6]],
     spots: [
       { x: 3, y: 8, label: "Reading table", actions: ["SELF_STUDY"] },
-      { x: 8, y: 8, label: "Assignment table", comingSoon: ["Work on an assignment"] },
-      { x: 15, y: 8, label: "Group study table", comingSoon: ["Group study"] },
+      { x: 8, y: 8, label: "Assignment table", actions: ["ASSIGNMENT"] },
+      { x: 15, y: 8, label: "Group study table", actions: ["GROUP_STUDY"] },
     ],
   },
 
@@ -117,7 +117,7 @@ const ROOMS = {
       ["plant_alien", 1, 9], ["trash_bin", 18, 9],
     ],
     people: [["bald", "down", 10, 2], ["redHair", "up", 6, 6], ["blackHair", "up", 13, 6], ["redHair", "up", 16, 8]],
-    spots: [{ x: 3, y: 8, label: "Free computer", comingSoon: ["Lab class"] }],
+    spots: [{ x: 3, y: 8, label: "Free computer", actions: ["ATTEND_LAB"] }],
   },
 
   Clinic: {
@@ -131,7 +131,7 @@ const ROOMS = {
       ["plant_fern", 1, 9], ["barrel_water", 17, 9], ["plant_flowers", 18, 9],
     ],
     people: [["bald", "down", 14, 4], ["blackHair", "down", 2, 7], ["redHair", "down", 5, 7]],
-    spots: [{ x: 14, y: 6, label: "Doctor", comingSoon: ["Visit the doctor"] }],
+    spots: [{ x: 14, y: 6, label: "Doctor", actions: ["VISIT_DOCTOR"] }],
   },
 
   "Game house": {
@@ -146,8 +146,8 @@ const ROOMS = {
     ],
     people: [["blackHair", "up", 2, 4], ["redHair", "down", 15, 7], ["blackHair", "down", 11, 4]],
     spots: [
-      { x: 3, y: 4, label: "Arcade", comingSoon: ["Play games with friends"] },
-      { x: 14, y: 8, label: "Carrom table", comingSoon: ["Play carrom with friends"] },
+      { x: 3, y: 4, label: "Arcade", actions: ["ADDA"] },
+      { x: 14, y: 8, label: "Carrom table", actions: ["ADDA"] },
     ],
   },
 
@@ -168,7 +168,7 @@ const ROOMS = {
     spots: [
       { x: 2, y: 3, label: "Bed", actions: ["SLEEP"] },
       { x: 4, y: 3, label: "Study desk", actions: ["SELF_STUDY"] },
-      { x: 7, y: 7, label: "Armchair", comingSoon: ["Scroll the phone"] },
+      { x: 7, y: 7, label: "Armchair", actions: ["SCROLL_PHONE"] },
     ],
   },
 
@@ -208,11 +208,11 @@ const ROOMS = {
       ["redHair", "up", 8, 4], ["blackHair", "up", 17, 4], ["redHair", "down", 3, 6], ["bald", "down", 15, 8],
     ],
     spots: [
-      { x: 4, y: 4, label: "Sports Club", comingSoon: ["Join a sports team", "Practise for the inter-university cup"] },
-      { x: 10, y: 4, label: "Developer Hub", comingSoon: ["Build a project with seniors", "Join a hackathon team"] },
-      { x: 16, y: 4, label: "Computer Club", comingSoon: ["Programming contest practice"] },
-      { x: 3, y: 8, label: "App Forum", comingSoon: ["Show your app idea", "Get feedback from members"] },
-      { x: 16, y: 8, label: "EEE Club", comingSoon: ["Build a circuit project", "Robotics workshop"] },
+      { x: 4, y: 4, label: "Sports Club", actions: ["CLUB"] },
+      { x: 10, y: 4, label: "Developer Hub", actions: ["CLUB"] },
+      { x: 16, y: 4, label: "Computer Club", actions: ["CLUB"] },
+      { x: 3, y: 8, label: "App Forum", actions: ["CLUB"] },
+      { x: 16, y: 8, label: "EEE Club", actions: ["CLUB"] },
     ],
   },
 
@@ -229,7 +229,7 @@ const ROOMS = {
       ["plant_flowers", 1, 9], ["vase_amphora", 14, 9], ["chest_wood", 17, 9],
     ],
     people: [["blackHair", "down", 8, 6], ["bald", "down", 15, 6]],
-    spots: [{ x: 6, y: 6, label: "Teach the child", comingSoon: ["Tuition job"] }],
+    spots: [{ x: 6, y: 6, label: "Teach the child", actions: ["TUITION"] }],
   },
 };
 

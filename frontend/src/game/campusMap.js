@@ -31,27 +31,26 @@ const ORANGE_STYLE = { wall: ORANGE_WALL, roof: GREY_ROOF, window: 444, door: 28
 // Buildings are 6 tiles high: 3 of roof and 3 of wall. The door is in the middle.
 // The player can walk into each one: its inside is in interiors.js.
 const BUILDINGS = [
-  { name: "Classroom", x: 3, y: 3, width: 9, style: RED_STYLE, activities: ["Attend class"] },
-  { name: "Library", x: 14, y: 3, width: 9, style: ORANGE_STYLE, activities: ["Self-study", "Group study", "Assignment"] },
-  { name: "Computer lab", x: 26, y: 3, width: 9, style: RED_STYLE, activities: ["Lab class"] },
-  { name: "Clinic", x: 38, y: 3, width: 7, style: ORANGE_STYLE, activities: ["Visit the doctor"] },
-  { name: "Game house", x: 2, y: 12, width: 5, style: RED_STYLE, activities: ["Play games with friends"] },
-  { name: "Your room", x: 3, y: 20, width: 9, style: ORANGE_STYLE, activities: ["Sleep", "Self-study", "Scroll phone"] },
-  { name: "Club room", x: 14, y: 20, width: 7, style: RED_STYLE, activities: ["Club activity"] },
-  { name: "Student's house", x: 26, y: 20, width: 7, style: ORANGE_STYLE, activities: ["Tuition job"] },
+  { name: "Classroom", x: 3, y: 3, width: 9, style: RED_STYLE },
+  { name: "Library", x: 14, y: 3, width: 9, style: ORANGE_STYLE },
+  { name: "Computer lab", x: 26, y: 3, width: 9, style: RED_STYLE },
+  { name: "Clinic", x: 38, y: 3, width: 7, style: ORANGE_STYLE },
+  { name: "Game house", x: 2, y: 12, width: 5, style: RED_STYLE },
+  { name: "Your room", x: 3, y: 20, width: 9, style: ORANGE_STYLE },
+  { name: "Club room", x: 14, y: 20, width: 7, style: RED_STYLE },
+  { name: "Student's house", x: 26, y: 20, width: 7, style: ORANGE_STYLE },
 ];
 
 // Places without walls. The player can use them from the tile (doorX, doorY).
 const OPEN_PLACES = [
-  { name: "Tea stall", doorX: 10, doorY: 16, labelX: 10.5, labelY: 13.3, activities: ["Adda with friends"] },
-  { name: "Notice board", doorX: 26, doorY: 15, labelX: 26.5, labelY: 13, activities: ["Look for a tuition job"] },
-  { name: "Football field", doorX: 40, doorY: 23, labelX: 41, labelY: 19.5, activities: ["Play football", "Exercise"] },
+  { name: "Tea stall", doorX: 10, doorY: 16, labelX: 10.5, labelY: 13.3 },
+  { name: "Notice board", doorX: 26, doorY: 15, labelX: 26.5, labelY: 13 },
+  { name: "Football field", doorX: 40, doorY: 23, labelX: 41, labelY: 19.5 },
 ];
 
 export const PLACES = [
-  ...BUILDINGS.map(({ name, x, y, width, activities }) => ({
+  ...BUILDINGS.map(({ name, x, y, width }) => ({
     name,
-    activities,
     inside: true,
     doorX: x + Math.floor(width / 2),
     doorY: y + 6,

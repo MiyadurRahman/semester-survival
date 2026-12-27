@@ -55,7 +55,10 @@ So we need a **"Do the same as last week"** button, and the game must save after
    The club room has five clubs: Sports Club, Developer Hub, Computer Club, App Forum and EEE Club.
    Every room is 20 x 11 tiles, so it fills the screen. Press E at a thing inside (the bed, a desk, a club)
    to do what it is for. Walk out of the door to go back.
-6. **Connect all the other places,** then the clock, stat bars and event cards.
+6. **Done: connect all the other places.** All 13 Java activities are connected: every spot inside a building
+   and the tea stall, notice board and football field. When a game rule says no ("The club only meets in the
+   afternoon"), the window shows the reason and the clock does not move. The first club visit makes you a member.
+   Next: the clock, days and weeks, and event cards.
 7. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
 8. **Polish.** A tea stall and rickshaw of our own, Bangla signs, sound, night-time lighting.
 
@@ -64,7 +67,8 @@ Everything is in `frontend/src/`.
 
 | File | What it does |
 | --- | --- |
-| `game/campusMap.js` | The map: buildings, paths, trees, and what you can do in each place |
+| `game/campusMap.js` | The map: buildings, paths and trees |
+| `game/actions.js` | What you can do in each place, and the button text for each Java activity |
 | `game/CampusScene.js` | The campus: walls, the camera, the small map and "Press E" |
 | `game/interiors.js` | The inside of each building: furniture, people, and the spots where E does something |
 | `game/InteriorScene.js` | Shows one room, and takes the player back out through the door |

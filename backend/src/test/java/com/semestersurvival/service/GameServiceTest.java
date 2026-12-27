@@ -68,4 +68,37 @@ class GameServiceTest {
 
         assertThat(game.view().slot()).isEqualTo(TimeSlot.MORNING); // nothing happened
     }
+
+    @Test
+    void everyActivityIsConnected() {
+        for (ActivityType type : ActivityType.values()) {
+            ActionResult result = new GameService().act(type, Course.OOP);
+
+            assertThat(result.message()).as(type.name()).isNotBlank();
+        }
+    }
+
+    @Test
+    void whenARuleSaysNoNothingHappens() {
+        ActionResult result = game.act(ActivityType.TUITION, null);
+
+        assertThat(result.message()).isEqualTo("You don't have a tuition job yet");
+        assertThat(result.student().slot()).isEqualTo(TimeSlot.MORNING); // the clock stays
+        assertThat(result.student().energy()).isEqualTo(80);
+    }
+
+    @Test
+    void theFirstClubVisitMakesYouAMember() {
+        assertThat(game.act(ActivityType.CLUB, null).message()).isEqualTo("The club only meets in the afternoon");
+
+        game.act(ActivityType.SLEEP, null); // morning
+        game.act(ActivityType.SLEEP, null); // noon
+
+        assertThat(game.act(ActivityType.CLUB, null).message()).isEqualTo("Spent the afternoon with the club: +1 CV point");
+    }
+
+    @Test
+    void theAssignmentGrowsWithEachSession() {
+        assertThat(game.act(ActivityType.ASSIGNMENT, null).message()).matches("Worked on OOP assignment: \\d+% done");
+    }
 }

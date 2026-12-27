@@ -1,17 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { doActivity } from "../api/client.js";
 import book from "../assets/ui/icons/book.png";
-
-// What Java can already do in each place. The names match the ActivityType enum in Java.
-// The other places still say "Coming soon".
-const JAVA_ACTIONS = {
-  Library: [{ label: "Self-study", activity: "SELF_STUDY", needsCourse: true }],
-  Classroom: [{ label: "Attend class", activity: "ATTEND_CLASS", needsCourse: true }],
-  "Your room": [
-    { label: "Sleep", activity: "SLEEP" },
-    { label: "Self-study", activity: "SELF_STUDY", needsCourse: true },
-  ],
-};
+import { actionsFor } from "../game/actions.js";
 
 // The buttons are wooden slots from the RPG Pixel Pack (see .pixel-slot in index.css). They turn gold on hover.
 const button = "pixel-slot px-3 py-1 text-sm";
@@ -25,8 +15,7 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
   const dialog = useRef(null);
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
-  const actions = (JAVA_ACTIONS[place.name] ?? []).filter((a) => !place.only || place.only.includes(a.activity));
-  const hasActions = actions.length > 0;
+  const actions = actionsFor(place);
 
   useEffect(() => {
     const el = dialog.current;
@@ -65,7 +54,7 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
       <h2 id="place-name" className="text-2xl font-bold">{place.name}</h2>
       {place.spot && <p className="font-bold text-[#9a3412]">{place.spot}</p>}
 
-      {hasActions && student && (
+      {student && (
         <>
           <p className="mt-1 text-sm">
             {student.slot[0] + student.slot.slice(1).toLowerCase()} · Energy {student.energy} · Stress {student.stress}
@@ -101,18 +90,7 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
         </>
       )}
 
-      {hasActions && !student && <p className="mt-3 text-sm font-bold text-[#991b1b]">Can't reach the server. Is Java running?</p>}
-
-      {!hasActions && (
-        <>
-          <p className="mt-3 text-sm">Coming soon here:</p>
-          <ul className="mt-1 font-bold">
-            {place.activities.map((activity) => (
-              <li key={activity}>{activity}</li>
-            ))}
-          </ul>
-        </>
-      )}
+      {!student && <p className="mt-3 text-sm font-bold text-[#991b1b]">Can't reach the server. Is Java running?</p>}
 
       {message && (
         <p role="status" className="mt-4 bg-[#3b2412] px-3 py-2 text-sm font-bold text-[#bef264]">
