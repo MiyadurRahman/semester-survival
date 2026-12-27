@@ -1,7 +1,8 @@
 import Phaser from "phaser";
 import tilesImage from "../assets/campus-tiles.png";
 import { bus } from "./bus.js";
-import { buildCampus, FOOTBALL_FIELD, MAP_HEIGHT, MAP_WIDTH, PLACES, START, TILE } from "./campusMap.js";
+import { buildCampus, FOOTBALL_FIELD, MAP_HEIGHT, MAP_WIDTH, NOTICE_BOARD, PLACES, START, TEA_STALL, TILE } from "./campusMap.js";
+import { drawNoticeBoard, drawTeaStall } from "./openPlaces.js";
 import { addPlayer, applyPlayerDressColor, stand, walk } from "./player.js";
 
 const ZOOM = 3;
@@ -24,8 +25,13 @@ export default class CampusScene extends Phaser.Scene {
     this.addLayer(ground);
     this.drawFootballField();
     const solidLayers = [this.addLayer(walls), this.addLayer(things)];
+    const stalls = [
+      ...drawTeaStall(this, TEA_STALL.x * TILE, TEA_STALL.y * TILE),
+      ...drawNoticeBoard(this, NOTICE_BOARD.x * TILE, NOTICE_BOARD.y * TILE),
+    ];
 
     this.createPlayer(solidLayers);
+    this.physics.add.collider(this.player, stalls);
     this.createLabels();
 
     this.keys = this.input.keyboard.addKeys("UP,DOWN,LEFT,RIGHT,W,A,S,D,E");
@@ -51,7 +57,7 @@ export default class CampusScene extends Phaser.Scene {
     walk(this.player, this.keys);
 
     const place = PLACES.find((p) => this.isNear(p));
-    this.hint.setVisible(Boolean(place)).setPosition(this.player.x, this.player.y - 30); // above the name tag
+    this.hint.setVisible(Boolean(place)).setPosition(this.player.x, this.player.y + 16); // under the feet, so it doesn't hide the place
 
     if (place && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
       stand(this.player);

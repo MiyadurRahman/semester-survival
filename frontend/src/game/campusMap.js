@@ -11,6 +11,10 @@ export const START = { x: 23, y: 15 };
 // The grass of the football field. CampusScene draws the white lines and the goals on it.
 export const FOOTBALL_FIELD = { x: 36, y: 20, width: 10, height: 8 };
 
+// The top-left tile of the tea stall (4 x 3 tiles) and the notice board (3 x 2). CampusScene draws them.
+export const TEA_STALL = { x: 8, y: 13 };
+export const NOTICE_BOARD = { x: 25, y: 13 };
+
 const EMPTY = -1;
 const GRASS = 28;
 const BENCH = 381;
@@ -43,8 +47,8 @@ const BUILDINGS = [
 
 // Places without walls. The player can use them from the tile (doorX, doorY).
 const OPEN_PLACES = [
-  { name: "Tea stall", doorX: 10, doorY: 16, labelX: 10.5, labelY: 13.3 },
-  { name: "Notice board", doorX: 26, doorY: 15, labelX: 26.5, labelY: 13 },
+  { name: "Tea stall", doorX: 10, doorY: 16, labelX: 10, labelY: 12.3 },
+  { name: "Notice board", doorX: 26, doorY: 15, labelX: 26.5, labelY: 12.3 },
   { name: "Football field", doorX: 40, doorY: 23, labelX: 41, labelY: 19.5 },
 ];
 
@@ -75,10 +79,8 @@ export function buildCampus() {
   }
 
   drawBox(walls, POND, 36, 13, 8, 4);
-  drawTeaStall(things);
-  things[14][26] = 250; // notice board
-
-  for (const [x, y] of [[33, 14], [33, 16], [19, 14], [30, 14]]) {
+  // Benches by the pond, the walkway, and on both sides of the tea stall
+  for (const [x, y] of [[33, 14], [33, 16], [19, 14], [30, 14], [7, 15], [12, 15]]) {
     things[y][x] = BENCH;
   }
   plantTrees(ground, walls, things);
@@ -110,13 +112,6 @@ function drawBuilding(walls, things, { x, y, width, style }) {
   }
   things[y + 4][x + door] = EMPTY;
   things[y + 5][x + door] = style.door;
-}
-
-function drawTeaStall(things) {
-  things[14].splice(9, 3, 328, 329, 330); // green roof
-  things[15].splice(9, 3, 277, 303, 304); // counter with snacks
-  things[17][8] = BENCH;
-  things[15][8] = BENCH;
 }
 
 function drawPaths(ground) {
