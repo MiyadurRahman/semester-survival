@@ -79,6 +79,13 @@ So we need a **"Do the same as last week"** button, and the game must save after
    `Catalog` in Java, new ones at every time of day, and one thing is the deal of the day (30% off). What you buy
    goes in the bag (press B): food and medicine are used from there, a shirt is worn (it changes your colour),
    and a tool like the study lamp works by itself, because a `Tool` is also a `Trait`.
+   Every item has a 12 x 12 pixel icon that we drew ourselves (`game/itemIcons.js`), shown in the shop, in the
+   bag's slots, and in the player's hand: pick a thing in the bag and press "Hold in hand". The game stands
+   still while the bag is open.
+   A fifth corner sells caps, glasses, a gamchha, a scarf and a backpack, and the clothes corner also sells pants.
+   Java keeps what you wear (one thing per place on the body: `Slot` in the shop package). `player.js` recolours
+   the shirt and pants, and `game/outfits.js` paints the accessories into every frame of the player, measured from
+   the top of the head, so they stay in place while walking. Wearing is only for the look.
 10. **Then:** the clock, days and weeks, and event cards.
 11. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
 12. **Polish.** A rickshaw of our own, Bangla signs, sound, night-time lighting.
@@ -100,7 +107,10 @@ Everything is in `frontend/src/`.
 | `components/PlaceWindow.jsx` | The wooden window that opens when you press E at a place or a thing |
 | `components/StatusPanel.jsx` | The small wooden panel in the top-left: health, energy, stress, level, money, time |
 | `components/ShopSection.jsx` | One section of the shop inside the place window: the shelf, prices and Buy buttons |
-| `components/BagPanel.jsx` | The bag in the bottom-right (B): use food and medicine, wear a shirt |
+| `components/BagPanel.jsx` | The bag button in the bottom-right, and the bag window (B): slots, use, wear, hold in hand |
+| `components/ItemIcon.jsx` | Draws an item's pixel icon as sharp SVG squares |
+| `game/outfits.js` | How caps, glasses, the gamchha, the scarf and the backpack look on the player, from each side |
+| `game/itemIcons.js` | The pixel icons of the shop items, one letter per pixel, used by React and by Phaser |
 | `components/QuestPanel.jsx` | The quest panel in the top-right: the main quest (★) and the side quests, from Java |
 | `game/openPlaces.js` | The tea stall and the notice board, drawn pixel by pixel |
 | `tasks/` | The task screens (`QuizTask`, `FocusTask`, `TypingTask`, `MathTask`, `FindTask`, `TimingTask`) and their rules in plain `.js` files, with tests |

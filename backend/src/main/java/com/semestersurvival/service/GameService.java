@@ -39,6 +39,7 @@ import com.semestersurvival.game.shop.Clothing;
 import com.semestersurvival.game.shop.Item;
 import com.semestersurvival.game.shop.Section;
 import com.semestersurvival.game.shop.Shop;
+import com.semestersurvival.game.shop.Slot;
 import com.semestersurvival.game.student.CalmMind;
 import com.semestersurvival.game.student.HallResident;
 import com.semestersurvival.game.student.NightOwl;
@@ -100,12 +101,18 @@ public class GameService {
                 student.get(StatType.ENERGY), student.get(StatType.STRESS),
                 student.get(StatType.HEALTH), student.get(StatType.SOCIAL),
                 student.getMoney(), student.getLevel(), student.getExperience() % GameRules.XP_PER_LEVEL,
-                courses, questViews(), bagView(), blocked());
+                courses, questViews(), bagView(), outfitView(), blocked());
     }
 
     private List<BagItemView> bagView() {
         return bag.contents().entrySet().stream()
-                .map(entry -> BagItemView.of(entry.getKey(), entry.getValue()))
+                .map(entry -> BagItemView.of(entry.getKey(), entry.getValue(), bag.isWorn(entry.getKey())))
+                .toList();
+    }
+
+    private List<WornView> outfitView() {
+        return bag.worn().values().stream()
+                .map(clothing -> new WornView(clothing.getSlot(), clothing.getId(), clothing.getColour()))
                 .toList();
     }
 
@@ -119,8 +126,9 @@ public class GameService {
     }
 
     private ItemView itemView(Item item) {
+        String colour = item instanceof Clothing clothing ? clothing.getColour() : null;
         return new ItemView(item.getId(), item.getName(), item.getDescription(), shop.priceOf(item), item.getPrice(),
-                item.isKept() && bag.has(item));
+                item.isKept() && bag.has(item), colour);
     }
 
     /** Buys one thing. It doesn't move the clock. */
@@ -233,20 +241,27 @@ public class GameService {
      */
     public record StudentView(String name, TimeSlot slot, int energy, int stress, int health,
             int social, int money, int level, int experience, List<CourseView> courses, List<QuestView> quests,
-            List<BagItemView> bag, Map<ActivityType, String> blocked) {
+            List<BagItemView> bag, List<WornView> outfit, Map<ActivityType, String> blocked) {
+    }
+
+    /** One thing the student is wearing, so the browser can draw it on the player. */
+    public record WornView(Slot slot, String id, String colour) {
     }
 
     /**
      * One kind of thing in the bag.
      *
-     * @param useLabel the button text, like "Eat" or "Wear"; null for a tool, which works by itself
-     * @param colour   the colour of a shirt, like "#2563eb"; null for everything else
+     * @param useLabel the button text, like "Eat", "Wear" or "Take off"; null for a tool, which works by itself
+     * @param colour   the colour of something to wear, like "#2563eb"; null for everything else
+     * @param worn     true while it is being worn
      */
-    public record BagItemView(String id, String name, String description, int count, String useLabel, String colour) {
+    public record BagItemView(String id, String name, String description, int count, String useLabel, String colour,
+            boolean worn) {
 
-        static BagItemView of(Item item, int count) {
-            String colour = item instanceof Clothing shirt ? shirt.getColour() : null;
-            return new BagItemView(item.getId(), item.getName(), item.getDescription(), count, item.useLabel(), colour);
+        static BagItemView of(Item item, int count, boolean worn) {
+            String colour = item instanceof Clothing clothing ? clothing.getColour() : null;
+            return new BagItemView(item.getId(), item.getName(), item.getDescription(), count,
+                    worn ? "Take off" : item.useLabel(), colour, worn);
         }
     }
 
@@ -261,8 +276,10 @@ public class GameService {
      * @param price     what it costs now (less if it is the deal of the day)
      * @param fullPrice what it normally costs
      * @param owned     true for a tool or shirt the student already has
+     * @param colour    a shirt's colour, for its icon; null for everything else
      */
-    public record ItemView(String id, String name, String description, int price, int fullPrice, boolean owned) {
+    public record ItemView(String id, String name, String description, int price, int fullPrice, boolean owned,
+            String colour) {
     }
 
     /** One quest, as the quest panel shows it. The place is null when it can be done anywhere. */

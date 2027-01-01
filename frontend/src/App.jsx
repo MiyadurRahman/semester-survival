@@ -66,7 +66,6 @@ export default function App() {
           <CampusPage
               playerName={playerProfile.playerName}
               dressColor={playerProfile.dressColor}
-              onDressColorChange={(dressColor) => saveProfile({ ...playerProfile, dressColor })}
           />
         </Suspense>
     );

@@ -1,4 +1,6 @@
 import Phaser from "phaser";
+import { ICON_SIZE, pixelsOf } from "./itemIcons.js";
+import { paintOutfit } from "./outfits.js";
 
 const WALKING_SPEED = 90;
 const TILE = 16;
@@ -42,7 +44,18 @@ function isShirtPixel(r, g, b, a) {
   return a >= 128 && g - r > 30 && g > b;
 }
 
-function buildRecoloredPlayerCanvas(sourceImage, dressHex) {
+// The pants are the two beige colours (197,185,147) and (214,212,170): red a little above green, blue well below.
+// No skin, hair or shoe pixel has red and green this close together.
+function isPantsPixel(r, g, b, a) {
+  return a >= 128 && r >= g && r - g <= 20 && g - b >= 25 && b >= 110;
+}
+
+/**
+ * Builds the player's 12 frames (4 directions x 3 steps) in their own colours: the shirt and pants recoloured,
+ * and the worn accessories (cap, glasses, gamchha, backpack) painted in.
+ * @param outfit what is worn, from Java: { PANTS: { id, colour }, HEAD: ..., FACE: ..., NECK: ..., BACK: ... }
+ */
+function buildRecoloredPlayerCanvas(sourceImage, dressHex, outfit) {
   const canvas = document.createElement("canvas");
   canvas.width = DIRECTIONS.length * TILE;
   canvas.height = 3 * TILE;
@@ -60,18 +73,34 @@ function buildRecoloredPlayerCanvas(sourceImage, dressHex) {
     }
   });
 
-  const main = hexToRgb(dressHex);
-  const shadow = main.map((v) => Math.max(0, Math.min(255, Math.round(v * SHADE_FACTOR))));
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const data = imageData.data;
+  recolour(imageData.data, isShirtPixel, dressHex);
+  if (outfit?.PANTS) recolour(imageData.data, isPantsPixel, outfit.PANTS.colour);
+  ctx.putImageData(imageData, 0, 0);
+
+  // Accessories, frame by frame, because each frame has the head at its own height
+  DIRECTIONS.forEach((direction, col) => {
+    for (let row = 0; row < 3; row++) {
+      const frame = ctx.getImageData(col * TILE, row * TILE, TILE, TILE);
+      paintOutfit(frame, direction, outfit);
+      ctx.putImageData(frame, col * TILE, row * TILE);
+    }
+  });
+  return canvas;
+}
+
+/** Paints every pixel that `matches` in a new colour: the lighter ones in the colour, the darker ones a shade darker. */
+function recolour(data, matches, hex) {
+  const main = hexToRgb(hex);
+  const shadow = main.map((v) => Math.max(0, Math.min(255, Math.round(v * SHADE_FACTOR))));
 
   // Find brightness range dynamically so PNG gamma correction never misses shadow pixels.
   let minG = 255;
   let maxG = 0;
-  const shirtIndices = [];
+  const indices = [];
   for (let i = 0; i < data.length; i += 4) {
-    if (isShirtPixel(data[i], data[i + 1], data[i + 2], data[i + 3])) {
-      shirtIndices.push(i);
+    if (matches(data[i], data[i + 1], data[i + 2], data[i + 3])) {
+      indices.push(i);
       if (data[i + 1] < minG) minG = data[i + 1];
       if (data[i + 1] > maxG) maxG = data[i + 1];
     }
@@ -80,28 +109,29 @@ function buildRecoloredPlayerCanvas(sourceImage, dressHex) {
   const splitG = (minG + maxG) / 2;
   const hasTwoShades = maxG - minG > 4;
 
-  for (const i of shirtIndices) {
+  for (const i of indices) {
     const color = hasTwoShades && data[i + 1] < splitG ? shadow : main;
     data[i] = color[0];
     data[i + 1] = color[1];
     data[i + 2] = color[2];
   }
-
-  ctx.putImageData(imageData, 0, 0);
-  return canvas;
 }
 
-/** Ensures the custom-colored player spritesheet and walk animations exist. NPCs keep using "tiles". */
+/**
+ * Ensures the player's spritesheet and walk animations exist, in the right shirt colour and outfit
+ * ("outfit" in the registry). NPCs keep using "tiles".
+ */
 export function ensurePlayerTexture(scene, dressColor) {
   const targetHex = normalizeHex(dressColor || scene.registry.get("dressColor") || DEFAULT_DRESS_COLOR);
-  const appliedHex = scene.registry.get("appliedDressColor");
+  const outfit = scene.registry.get("outfit") ?? {};
+  const look = JSON.stringify({ shirt: targetHex, outfit });
 
-  if (scene.textures.exists(PLAYER_TEXTURE) && appliedHex === targetHex) {
+  if (scene.textures.exists(PLAYER_TEXTURE) && scene.registry.get("appliedLook") === look) {
     return PLAYER_TEXTURE;
   }
 
   const sourceImage = scene.textures.get("tiles").getSourceImage();
-  const sheetCanvas = buildRecoloredPlayerCanvas(sourceImage, targetHex);
+  const sheetCanvas = buildRecoloredPlayerCanvas(sourceImage, targetHex, outfit);
 
   for (const direction of DIRECTIONS) {
     const key = `walk-${direction}`;
@@ -125,11 +155,11 @@ export function ensurePlayerTexture(scene, dressColor) {
     });
   });
 
-  scene.registry.set("appliedDressColor", targetHex);
+  scene.registry.set("appliedLook", look);
   return PLAYER_TEXTURE;
 }
 
-/** Updates an existing player sprite when the dress color changes. */
+/** Updates an existing player sprite when the dress colour or the outfit changes. */
 export function applyPlayerDressColor(scene, player, dressColor) {
   if (!player) return;
   const textureKey = ensurePlayerTexture(scene, dressColor);
@@ -150,7 +180,60 @@ export function addPlayer(scene, x, y, solidLayers, dressColor) {
   }
 
   addNameTag(scene, player);
+  addHeldItem(scene, player);
   return player;
+}
+
+// Where the hand is, from the middle of the player (in campus pixels), for each way the player can face
+const HAND = { down: [5, 3], up: [5, 2], left: [-5, 3], right: [5, 3] };
+const HELD_SCALE = 0.6; // the 12-pixel icon is drawn about 7 pixels big, the size of a thing in a hand
+
+/** The bag item in the player's hand ("heldItem" in the registry, set by React), drawn next to the hand. */
+function addHeldItem(scene, player) {
+  player.heldItem = scene.add.image(player.x, player.y, "__DEFAULT").setVisible(false);
+
+  const show = (item) => {
+    player.heldItem.setVisible(Boolean(item));
+    if (item) player.heldItem.setTexture(itemTexture(scene, item));
+  };
+  show(scene.registry.get("heldItem"));
+  const onChange = (_registry, item) => show(item);
+  scene.registry.events.on("changedata-heldItem", onChange);
+
+  const follow = () => {
+    const [dx, dy] = HAND[player.facing ?? "down"];
+    player.heldItem
+      .setPosition(player.x + dx * player.scaleX, player.y + dy * player.scaleY)
+      .setScale(HELD_SCALE * player.scaleX)
+      .setFlipX(player.facing === "left")
+      // Facing away, the hand is behind the body
+      .setDepth(player.depth + (player.facing === "up" ? -0.5 : 0.5));
+  };
+  scene.events.on(Phaser.Scenes.Events.POST_UPDATE, follow);
+
+  const cleanUp = () => {
+    scene.events.off(Phaser.Scenes.Events.POST_UPDATE, follow);
+    scene.registry.events.off("changedata-heldItem", onChange);
+    scene.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanUp);
+    scene.events.off(Phaser.Scenes.Events.DESTROY, cleanUp);
+  };
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanUp);
+  scene.events.once(Phaser.Scenes.Events.DESTROY, cleanUp);
+}
+
+/** Turns an item's pixel icon into a Phaser texture, once, and gives its name. Textures are shared by all scenes. */
+function itemTexture(scene, { id, colour }) {
+  const key = `item-${id}`;
+  if (!scene.textures.exists(key)) {
+    const canvas = scene.textures.createCanvas(key, ICON_SIZE, ICON_SIZE);
+    const context = canvas.getContext();
+    for (const pixel of pixelsOf(id, colour)) {
+      context.fillStyle = pixel.colour;
+      context.fillRect(pixel.x, pixel.y, 1, 1);
+    }
+    canvas.refresh();
+  }
+  return key;
 }
 
 /** The name the player typed on the setup page, floating above their head. */

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { buyItem, getShop } from "../api/client.js";
+import ItemIcon from "./ItemIcon.jsx";
 
 const button = "pixel-slot px-3 py-1 text-sm";
 
@@ -53,6 +54,7 @@ export default function ShopSection({ section, student, onChange }) {
           const tooExpensive = student.money < item.price;
           return (
             <li key={item.id} className="flex items-center gap-2 bg-[#3b2412]/10 px-2 py-1">
+              <ItemIcon id={item.id} colour={item.colour} />
               <div className="min-w-0 flex-1">
                 <p className="font-bold">
                   {item.name}

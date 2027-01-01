@@ -1,26 +1,27 @@
 package com.semestersurvival.game.shop;
 
-import com.semestersurvival.game.student.Student;
-
-/** A shirt. Wearing it changes the colour of the player on the campus. */
+/**
+ * Something to wear: a shirt, pants, a cap, glasses, a gamchha or a backpack. It only changes how the player
+ * looks. It stays in the bag, and the bag remembers what is being worn (see {@link Bag#use}).
+ */
 public class Clothing extends Item {
 
+    private final Slot slot;
     private final String colour;
 
-    /** @param colour like "#2563eb", the same colours as on the character setup page */
-    public Clothing(String id, String name, String description, Section section, int price, String colour) {
+    /** @param colour like "#2563eb"; the browser paints the player's shirt, pants or cap in it */
+    public Clothing(String id, String name, String description, Section section, int price, Slot slot, String colour) {
         super(id, name, description, section, price);
+        this.slot = slot;
         this.colour = colour;
+    }
+
+    public Slot getSlot() {
+        return slot;
     }
 
     public String getColour() {
         return colour;
-    }
-
-    @Override
-    public String use(Student student) {
-        // shortcut: only the browser remembers what you wear, until each player has their own saved student
-        return "You put on the " + getName();
     }
 
     @Override

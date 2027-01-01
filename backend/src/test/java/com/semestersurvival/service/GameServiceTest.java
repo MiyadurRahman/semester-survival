@@ -180,9 +180,10 @@ class GameServiceTest {
     }
 
     @Test
-    void theShopHasFourSectionsAndADeal() {
+    void theShopHasFiveSectionsAndADeal() {
         assertThat(game.shop().sections()).extracting("name")
-                .containsExactly("Food & drinks", "Stationery & books", "Pharmacy", "Gadgets & clothes");
+                .containsExactly("Food & drinks", "Stationery & books", "Pharmacy", "Gadgets & clothes",
+                        "Caps, glasses & bags");
         assertThat(game.shop().deal()).isNotBlank();
     }
 

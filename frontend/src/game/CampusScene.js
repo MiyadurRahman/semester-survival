@@ -217,7 +217,7 @@ export default class CampusScene extends Phaser.Scene {
     this.minimap.setMask(maskShape.createGeometryMask());
 
     // 4. Hide the "Press E" hint from the minimap
-    this.minimap.ignore([this.hint, this.player.nameTag]);
+    this.minimap.ignore([this.hint, this.player.nameTag, this.player.heldItem]);
 
     // 5. Crisp round border using a 1x zoom UI camera
     const border = this.add.graphics().setScrollFactor(0).setDepth(1000);

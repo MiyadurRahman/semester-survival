@@ -1,5 +1,6 @@
 package com.semestersurvival.game.shop;
 
+import static com.semestersurvival.game.shop.Section.ACCESSORIES;
 import static com.semestersurvival.game.shop.Section.FOOD;
 import static com.semestersurvival.game.shop.Section.GADGETS;
 import static com.semestersurvival.game.shop.Section.PHARMACY;
@@ -48,7 +49,7 @@ public final class Catalog {
             new Consumable("MULTIVITAMIN", "Multivitamin", "A whole week of vitamins. +20 health", PHARMACY, 150, "Take")
                     .health(20),
 
-            // Gadgets & clothes: calm tools, and shirts that change your colour
+            // Gadgets & clothes: calm tools, and shirts and pants that change your colours
             new Tool("HEADPHONES", "Headphones", "Music keeps you calm. 15% less stress, always", GADGETS, 900)
                     .stressGain(0.85),
             new Tool("DESK_FAN", "Desk fan", "A cool room, a calm mind. 10% less stress, always", GADGETS, 700)
@@ -58,7 +59,24 @@ public final class Catalog {
             shirt("EMERALD", "Emerald", "#10b981"),
             shirt("AMBER", "Amber", "#f59e0b"),
             shirt("VIOLET", "Violet", "#8b5cf6"),
-            shirt("SLATE", "Slate", "#475569"));
+            shirt("SLATE", "Slate", "#475569"),
+            pants("BLACK", "Black", "#1f2937"),
+            pants("JEANS", "Blue jeans", "#1e3a8a"),
+            pants("KHAKI", "Khaki", "#a8926a"),
+            pants("GREY", "Grey", "#6b7280"),
+
+            // Caps, glasses & bags: only for the look
+            new Clothing("CAP_RED", "Red cricket cap", "For the sun, and for style", ACCESSORIES, 250, Slot.HEAD, "#dc2626"),
+            new Clothing("CAP_BLUE", "Blue cricket cap", "For the sun, and for style", ACCESSORIES, 250, Slot.HEAD, "#2563eb"),
+            new Clothing("BUCKET_HAT", "Bucket hat", "A soft hat with a brim all round", ACCESSORIES, 300, Slot.HEAD,
+                    "#65a30d"),
+            new Clothing("GLASSES", "Glasses", "Round frames for a smart look", ACCESSORIES, 400, Slot.FACE, "#1f2937"),
+            new Clothing("SUNGLASSES", "Sunglasses", "Dark and cool", ACCESSORIES, 350, Slot.FACE, "#111827"),
+            new Clothing("GAMCHHA", "Gamchha", "The red and white check towel, worn round the neck", ACCESSORIES, 150,
+                    Slot.NECK, "#dc2626"),
+            new Clothing("SCARF", "Winter scarf", "Warm, for foggy December mornings", ACCESSORIES, 280, Slot.NECK,
+                    "#7c3aed"),
+            new Clothing("BACKPACK", "Backpack", "A school bag on your back", ACCESSORIES, 700, Slot.BACK, "#b45309"));
 
     private Catalog() {
     }
@@ -76,6 +94,12 @@ public final class Catalog {
     }
 
     private static Clothing shirt(String id, String colourName, String colour) {
-        return new Clothing("SHIRT_" + id, colourName + " shirt", "A new look on campus", GADGETS, 350, colour);
+        return new Clothing("SHIRT_" + id, colourName + " shirt", "A new look on campus", GADGETS, 350, Slot.SHIRT,
+                colour);
+    }
+
+    private static Clothing pants(String id, String colourName, String colour) {
+        return new Clothing("PANTS_" + id, colourName + " pants", "Comfortable for long classes", GADGETS, 400, Slot.PANTS,
+                colour);
     }
 }

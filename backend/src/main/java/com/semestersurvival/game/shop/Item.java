@@ -7,7 +7,7 @@ import com.semestersurvival.game.student.Student;
  * <ul>
  *   <li>{@link Consumable}: food and medicine, gone after one use</li>
  *   <li>{@link Tool}: keeps helping by itself, like a study lamp; it can't be "used"</li>
- *   <li>{@link Clothing}: a shirt to wear; it stays in the bag</li>
+ *   <li>{@link Clothing}: something to wear, like a shirt or a cap; it stays in the bag</li>
  * </ul>
  */
 public abstract class Item {
@@ -26,8 +26,10 @@ public abstract class Item {
         this.price = price;
     }
 
-    /** Uses the item from the bag. Only called when {@link #useLabel()} is not null. */
-    public abstract String use(Student student);
+    /** Uses the item from the bag, like eating it. Only food and medicine are used like this. */
+    public String use(Student student) {
+        throw new IllegalStateException(getName() + " can't be used like that");
+    }
 
     /** The button text in the bag, like "Eat" or "Wear". Null when there is nothing to press. */
     public abstract String useLabel();

@@ -44,11 +44,6 @@ public class Tool extends Item implements Trait {
     }
 
     @Override
-    public String use(Student student) {
-        throw new IllegalStateException(getName() + " works by itself");
-    }
-
-    @Override
     public String useLabel() {
         return null;
     }

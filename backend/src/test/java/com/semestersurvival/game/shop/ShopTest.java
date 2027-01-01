@@ -134,6 +134,56 @@ class ShopTest {
     }
 
     @Test
+    void wearingItAgainTakesItOff() {
+        Item cap = Catalog.find("CAP_RED");
+        bag.add(cap);
+
+        assertThat(bag.use(cap, student)).isEqualTo("You put on the Red cricket cap");
+        assertThat(bag.isWorn(cap)).isTrue();
+        assertThat(bag.use(cap, student)).isEqualTo("You took off the Red cricket cap");
+        assertThat(bag.isWorn(cap)).isFalse();
+        assertThat(bag.has(cap)).isTrue();
+    }
+
+    @Test
+    void aNewCapTakesTheOldCapsPlace() {
+        Item red = Catalog.find("CAP_RED");
+        Item hat = Catalog.find("BUCKET_HAT");
+        bag.add(red);
+        bag.add(hat);
+
+        bag.use(red, student);
+        bag.use(hat, student);
+
+        assertThat(bag.isWorn(hat)).isTrue();
+        assertThat(bag.isWorn(red)).isFalse();
+        assertThat(bag.worn()).containsOnlyKeys(Slot.HEAD);
+    }
+
+    @Test
+    void differentPlacesOnTheBodyAreWornTogether() {
+        for (String id : new String[] {"SHIRT_AMBER", "PANTS_JEANS", "CAP_BLUE", "SUNGLASSES", "GAMCHHA", "BACKPACK"}) {
+            Item item = Catalog.find(id);
+            bag.add(item);
+            bag.use(item, student);
+        }
+
+        assertThat(bag.worn()).containsOnlyKeys(Slot.values());
+    }
+
+    @Test
+    void wearingChangesNoStat() {
+        Item glasses = Catalog.find("GLASSES");
+        bag.add(glasses);
+        double power = student.studyPower(ActivityType.SELF_STUDY, TimeSlot.MORNING);
+
+        bag.use(glasses, student);
+
+        assertThat(student.studyPower(ActivityType.SELF_STUDY, TimeSlot.MORNING)).isEqualTo(power);
+        assertThat(student.get(StatType.STRESS)).isEqualTo(20);
+    }
+
+    @Test
     void aToolCanNotBeUsedByHand() {
         Item lamp = Catalog.find("STUDY_LAMP");
         bag.add(lamp);

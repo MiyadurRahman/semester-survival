@@ -30,7 +30,8 @@ body {
 }
 
 .pixel-slot:hover:not(:disabled),
-.pixel-slot:focus-visible {
+.pixel-slot:focus-visible,
+.pixel-slot.selected {
   border-image-source: url("./assets/ui/slot_selected.png");
   outline: none;
 }

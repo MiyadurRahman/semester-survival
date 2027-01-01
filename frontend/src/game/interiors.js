@@ -245,16 +245,22 @@ const ROOMS = {
       ["shelf_potions", 11, 3], ["shelf_potions", 12, 3], ["shelf_potions", 14, 3], ["table_desk", 12, 4],
       // Gadgets & clothes: a coat rack, a wardrobe and a display
       ["coat_rack", 16, 3], ["wardrobe_wood", 18, 3], ["computer_laptop", 17, 2], ["table_long", 16, 4],
+      // Caps, glasses & bags: a counter in the middle of the floor, a display and a rack of caps
+      ["table_long", 15, 7], ["shelf_display", 18, 8], ["coat_rack", 14, 8],
       // The shop floor
       ["vending_machine", 1, 9], ["crate_tech", 2, 9], ["plant_fern", 6, 9], ["trash_bin", 8, 9],
       ["plant_flowers", 13, 9], ["barrel_water", 17, 9], ["plant_bush", 18, 9],
     ],
-    people: [["redHair", "down", 3, 3], ["blackHair", "down", 8, 3], ["bald", "down", 13, 3], ["greyHair", "down", 17, 3]],
+    people: [
+      ["redHair", "down", 3, 3], ["blackHair", "down", 8, 3], ["bald", "down", 13, 3], ["greyHair", "down", 17, 3],
+      ["redHair", "up", 16, 8],
+    ],
     spots: [
       { x: 3, y: 5, label: "Food & drinks", shop: "FOOD" },
       { x: 8, y: 5, label: "Stationery & books", shop: "STATIONERY" },
       { x: 13, y: 5, label: "Pharmacy", shop: "PHARMACY" },
       { x: 17, y: 5, label: "Gadgets & clothes", shop: "GADGETS" },
+      { x: 16, y: 6, label: "Caps, glasses & bags", shop: "ACCESSORIES" },
     ],
   },
 };

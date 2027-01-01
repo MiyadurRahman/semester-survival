@@ -19,10 +19,10 @@ test("every spot inside a building offers one of its building's actions", () => 
   }
 });
 
-test("every spot in the shop is one of the four shop sections", () => {
+test("every spot in the shop is one of the shop sections", () => {
   for (const place of PLACES.filter((p) => p.shop)) {
     for (const spot of buildRoom(place.name).spots) {
-      assert.ok(["FOOD", "STATIONERY", "PHARMACY", "GADGETS"].includes(spot.shop), `${spot.label}: ${spot.shop}`);
+      assert.ok(["FOOD", "STATIONERY", "PHARMACY", "GADGETS", "ACCESSORIES"].includes(spot.shop), `${spot.label}: ${spot.shop}`);
     }
   }
 });

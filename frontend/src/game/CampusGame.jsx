@@ -5,7 +5,14 @@ import CampusScene from "./CampusScene.js";
 import InteriorScene from "./InteriorScene.js";
 
 /** Puts the Phaser campus inside a normal React page. The health bars and windows are React, on top of it. */
-export default function CampusGame({ playerName = "", dressColor = "#e11d48", questPlace = null }) {
+export default function CampusGame({
+  playerName = "",
+  dressColor = "#e11d48",
+  outfit = {},
+  questPlace = null,
+  heldItem = null,
+  paused = false,
+}) {
   const container = useRef(null);
   const gameRef = useRef(null);
   const initialNameRef = useRef(playerName);
@@ -39,18 +46,33 @@ export default function CampusGame({ playerName = "", dressColor = "#e11d48", qu
     };
   }, []);
 
+  // The outfit is a new object on every render, so it is compared as text
+  const outfitKey = JSON.stringify(outfit);
   useEffect(() => {
     const game = gameRef.current;
     if (!game) return;
     game.registry.set("playerName", playerName);
     game.registry.set("dressColor", dressColor);
+    game.registry.set("outfit", JSON.parse(outfitKey)); // player.js paints it on the player
     bus.emit("player-appearance-changed", { playerName, dressColor });
-  }, [playerName, dressColor]);
+  }, [playerName, dressColor, outfitKey]);
 
   // The campus shows a "!" over this place. The scene listens for changes to this registry value.
   useEffect(() => {
     gameRef.current?.registry.set("questPlace", questPlace);
   }, [questPlace]);
+
+  // The thing in the player's hand (player.js draws it), or null for empty hands
+  useEffect(() => {
+    gameRef.current?.registry.set("heldItem", heldItem);
+  }, [heldItem]);
+
+  // While the bag is open, the whole game stands still
+  useEffect(() => {
+    const loop = gameRef.current?.loop;
+    if (paused) loop?.sleep();
+    else loop?.wake();
+  }, [paused]);
 
   return <div ref={container} className="h-full w-full" />;
 }
