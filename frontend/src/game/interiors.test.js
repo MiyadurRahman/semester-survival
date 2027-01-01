@@ -8,7 +8,7 @@ import { buildRoom, FURNITURE_NAMES } from "./interiors.js";
 const rooms = PLACES.filter((place) => place.inside).map((place) => buildRoom(place.name));
 
 test("every building on the campus has an inside", () => {
-  assert.equal(rooms.length, 8);
+  assert.equal(rooms.length, 9);
 });
 
 test("in every room, the player can reach every spot and the door", () => {

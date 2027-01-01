@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { getStudent } from "../api/client.js";
+import BagPanel from "../components/BagPanel.jsx";
 import PlaceWindow from "../components/PlaceWindow.jsx";
 import QuestPanel from "../components/QuestPanel.jsx";
 import StatusPanel from "../components/StatusPanel.jsx";
 import { bus } from "../game/bus.js";
 import CampusGame from "../game/CampusGame.jsx";
 
-export default function CampusPage({ playerName, dressColor }) {
+export default function CampusPage({ playerName, dressColor, onDressColorChange }) {
   const [place, setPlace] = useState(null);
   // The student comes from Java. It stays null while loading, or when the server can't be reached.
   const [student, setStudent] = useState(null);
+  const [bagOpen, setBagOpen] = useState(false);
 
   useEffect(() => {
     bus.on("enter-place", setPlace);
@@ -22,6 +24,17 @@ export default function CampusPage({ playerName, dressColor }) {
       .catch(() => setStudent(null));
   }, []);
 
+  // B opens and closes the bag, but not while a window is open (its answers and code are typed there)
+  useEffect(() => {
+    const toggleBag = (event) => {
+      if (event.key.toLowerCase() === "b" && !place && event.target.tagName !== "INPUT") {
+        setBagOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", toggleBag);
+    return () => window.removeEventListener("keydown", toggleBag);
+  }, [place]);
+
   function leave() {
     setPlace(null);
     bus.emit("leave-place");
@@ -32,6 +45,13 @@ export default function CampusPage({ playerName, dressColor }) {
         <CampusGame playerName={playerName} dressColor={dressColor} questPlace={student?.quests?.[0]?.place} />
         <StatusPanel student={student} />
         <QuestPanel quests={student?.quests} />
+        <BagPanel
+          student={student}
+          open={bagOpen}
+          onToggle={() => setBagOpen((open) => !open)}
+          onChange={setStudent}
+          onWear={onDressColorChange}
+        />
         <p className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded bg-black/50 px-3 py-1.5 text-center text-sm">
           Walk with the arrow keys or WASD. Press E at a door, or at a thing inside.
         </p>

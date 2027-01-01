@@ -13,6 +13,7 @@
  *   <li>{@code assessment} - Assessment, ExamAssessment, GradingPolicy</li>
  *   <li>{@code event} - RandomEvent, Effect, EventChoice, EventEngine</li>
  *   <li>{@code quest} - Quest and its kinds, Reward, QuestBook: what the player is asked to do next</li>
+ *   <li>{@code shop} - Item and its kinds (Consumable, Tool, Clothing), Catalog, Shop, Bag</li>
  *   <li>{@code sim} - WeekPlan, SimContext, WeekSimulator, SemesterPhase</li>
  *   <li>{@code multiplayer} - Room, Interaction, TurnBarrier (week 7)</li>
  * </ul>

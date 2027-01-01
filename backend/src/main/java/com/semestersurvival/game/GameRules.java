@@ -127,6 +127,10 @@ public final class GameRules {
     public static final int SIDE_QUESTS = 2;
     public static final int XP_PER_LEVEL = 100;
 
+    // The campus shop: how many things each section shows at a time, and how much cheaper the deal of the day is
+    public static final int SHOP_ITEMS_PER_SECTION = 3;
+    public static final double SHOP_DEAL_DISCOUNT = 0.30;
+
     private GameRules() {
     }
 }

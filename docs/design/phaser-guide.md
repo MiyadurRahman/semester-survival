@@ -74,9 +74,14 @@ So we need a **"Do the same as last week"** button, and the game must save after
    tuition, the assignment, the lab, a nap), then new random quests come forever. A finished quest gives XP
    and sometimes money, energy or less stress; every 100 XP is a new level. The quest panel is in the top-right,
    the level bar in the status panel, and a bouncing "!" on the campus shows where the main quest is.
-9. **Then:** the clock, days and weeks, and event cards.
-10. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
-11. **Polish.** A rickshaw of our own, Bangla signs, sound, night-time lighting.
+9. **Done: the campus shop.** A new building on the right of the map (the map is now 56 tiles wide) with four
+   sections inside: food & drinks, stationery & books, pharmacy, gadgets & clothes. Each shows 3 random things from
+   `Catalog` in Java, new ones at every time of day, and one thing is the deal of the day (30% off). What you buy
+   goes in the bag (press B): food and medicine are used from there, a shirt is worn (it changes your colour),
+   and a tool like the study lamp works by itself, because a `Tool` is also a `Trait`.
+10. **Then:** the clock, days and weeks, and event cards.
+11. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
+12. **Polish.** A rickshaw of our own, Bangla signs, sound, night-time lighting.
 
 ## Where the code is
 Everything is in `frontend/src/`.
@@ -94,6 +99,8 @@ Everything is in `frontend/src/`.
 | `pages/CampusPage.jsx` | The campus page |
 | `components/PlaceWindow.jsx` | The wooden window that opens when you press E at a place or a thing |
 | `components/StatusPanel.jsx` | The small wooden panel in the top-left: health, energy, stress, level, money, time |
+| `components/ShopSection.jsx` | One section of the shop inside the place window: the shelf, prices and Buy buttons |
+| `components/BagPanel.jsx` | The bag in the bottom-right (B): use food and medicine, wear a shirt |
 | `components/QuestPanel.jsx` | The quest panel in the top-right: the main quest (★) and the side quests, from Java |
 | `game/openPlaces.js` | The tea stall and the notice board, drawn pixel by pixel |
 | `tasks/` | The task screens (`QuizTask`, `FocusTask`, `TypingTask`, `MathTask`, `FindTask`, `TimingTask`) and their rules in plain `.js` files, with tests |

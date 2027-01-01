@@ -27,4 +27,22 @@ export async function doActivity(activity, course, score) {
   return res.data;
 }
 
+/** What is on the shop's shelves right now: { deal, sections: [{ id, name, items }] }. */
+export async function getShop() {
+  const res = await client.get("/shop");
+  return res.data;
+}
+
+/** Buys one thing, like "SINGARA". Answers with a message and the new student. */
+export async function buyItem(item) {
+  const res = await client.post("/shop/buy", { item });
+  return res.data;
+}
+
+/** Uses one thing from the bag: eats the food, takes the medicine, or wears the shirt. */
+export async function takeFromBag(item) {
+  const res = await client.post("/bag/use", { item });
+  return res.data;
+}
+
 export default client;

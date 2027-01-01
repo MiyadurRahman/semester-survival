@@ -1,5 +1,6 @@
 package com.semestersurvival.game.student;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,8 @@ public class Student {
     private final String name;
     private final LivingSituation livingSituation;
     private final List<Trait> traits;
+    // Things the student owns that keep helping, like a study lamp. They work just like extra traits.
+    private final List<Trait> bonuses = new ArrayList<>();
 
     // Kept as decimals so that small effects, like 20% off a stress gain of 2, are not rounded away.
     private final Map<StatType, Double> stats = new EnumMap<>(StatType.class);
@@ -59,6 +62,11 @@ public class Student {
 
     public List<Trait> getTraits() {
         return traits;
+    }
+
+    /** Something bought that keeps helping, like headphones. It counts like a trait from now on. */
+    public void addBonus(Trait bonus) {
+        bonuses.add(bonus);
     }
 
     /** The stat as a whole number, the way the player sees it. */
@@ -143,7 +151,7 @@ public class Student {
      */
     public double studyPower(ActivityType activity, TimeSlot slot) {
         double power = energyFactor() * focus() * livingSituation.studyMultiplier(slot);
-        for (Trait trait : traits) {
+        for (Trait trait : traitsAndBonuses()) {
             power *= trait.studyMultiplier(activity, slot);
         }
         return power;
@@ -187,7 +195,7 @@ public class Student {
 
     private double stressGainMultiplier() {
         double multiplier = 1.0;
-        for (Trait trait : traits) {
+        for (Trait trait : traitsAndBonuses()) {
             multiplier *= trait.stressGainMultiplier();
         }
 
@@ -202,15 +210,21 @@ public class Student {
 
     private double socialGainMultiplier() {
         double multiplier = 1.0;
-        for (Trait trait : traits) {
+        for (Trait trait : traitsAndBonuses()) {
             multiplier *= trait.socialGainMultiplier();
         }
         return multiplier;
     }
 
-    private static void requireNotNegative(int taka) {
-        if (taka < 0) {
-            throw new IllegalArgumentException("The amount of money can't be negative: " + taka);
+    private List<Trait> traitsAndBonuses() {
+        List<Trait> all = new ArrayList<>(traits);
+        all.addAll(bonuses);
+        return all;
+    }
+
+    private static void requireNotNegative(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("The amount can't be negative: " + amount);
         }
     }
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { doActivity } from "../api/client.js";
 import book from "../assets/ui/icons/book.png";
 import { actionsFor } from "../game/actions.js";
+import ShopSection from "./ShopSection.jsx";
 import FindTask from "../tasks/FindTask.jsx";
 import FocusTask from "../tasks/FocusTask.jsx";
 import MathTask from "../tasks/MathTask.jsx";
@@ -88,14 +89,16 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
       ref={dialog}
       onClose={onLeave}
       aria-labelledby="place-name"
-      className="pixel-panel m-auto w-104 bg-transparent p-2 text-center font-mono backdrop:bg-black/50"
+      className={`pixel-panel m-auto ${place.shop ? "w-lg" : "w-104"} bg-transparent p-2 text-center font-mono backdrop:bg-black/50`}
     >
       <h2 id="place-name" className="text-2xl font-bold">{place.name}</h2>
       {place.spot && <p className="font-bold text-[#9a3412]">{place.spot}</p>}
 
+      {student && place.shop && <ShopSection section={place.shop} student={student} onChange={onChange} />}
+
       {student && task && <task.Task {...task.props} onDone={taskDone} />}
 
-      {student && !task && (
+      {student && !task && !place.shop && (
         <>
           <p className="mt-1 text-sm">
             {student.slot[0] + student.slot.slice(1).toLowerCase()} · Energy {student.energy} · Stress {student.stress}

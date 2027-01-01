@@ -5,16 +5,24 @@ import { PLACES } from "./campusMap.js";
 import { buildRoom } from "./interiors.js";
 
 test("every place on the campus offers something to do", () => {
-  for (const place of PLACES) {
+  for (const place of PLACES.filter((p) => !p.shop)) {
     assert.ok(actionsFor(place).length > 0, `${place.name} has nothing to do`);
   }
 });
 
 test("every spot inside a building offers one of its building's actions", () => {
-  for (const place of PLACES.filter((p) => p.inside)) {
+  for (const place of PLACES.filter((p) => p.inside && !p.shop)) {
     for (const spot of buildRoom(place.name).spots) {
       const offered = actionsFor({ name: place.name, only: spot.actions });
       assert.equal(offered.length, spot.actions.length, `${place.name}, ${spot.label}: ${spot.actions}`);
+    }
+  }
+});
+
+test("every spot in the shop is one of the four shop sections", () => {
+  for (const place of PLACES.filter((p) => p.shop)) {
+    for (const spot of buildRoom(place.name).spots) {
+      assert.ok(["FOOD", "STATIONERY", "PHARMACY", "GADGETS"].includes(spot.shop), `${spot.label}: ${spot.shop}`);
     }
   }
 });

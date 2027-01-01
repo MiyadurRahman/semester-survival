@@ -12,6 +12,7 @@ import com.semestersurvival.game.activity.ActivityType;
 import com.semestersurvival.game.course.Course;
 import com.semestersurvival.service.GameService;
 import com.semestersurvival.service.GameService.ActionResult;
+import com.semestersurvival.service.GameService.ShopView;
 import com.semestersurvival.service.GameService.StudentView;
 
 /**
@@ -47,6 +48,33 @@ public class GameController {
         }
     }
 
+    @GetMapping("/shop")
+    public ShopView shop() {
+        return game.shop();
+    }
+
+    /** For example {"item": "SINGARA"}. Not enough money is a normal answer; an item that doesn't exist is a 400. */
+    @PostMapping("/shop/buy")
+    public ActionResult buy(@RequestBody ItemRequest request) {
+        try {
+            return game.buy(request.item());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
+    @PostMapping("/bag/use")
+    public ActionResult use(@RequestBody ItemRequest request) {
+        try {
+            return game.use(request.item());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
     public record ActionRequest(ActivityType activity, Course course, Double score) {
+    }
+
+    public record ItemRequest(String item) {
     }
 }

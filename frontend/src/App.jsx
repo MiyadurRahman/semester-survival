@@ -27,6 +27,16 @@ export default function App() {
   const [page, setPage] = useState("front"); // "front" | "setup" | "campus"
   const [playerProfile, setPlayerProfile] = useState(loadSavedProfile);
 
+  /** Keeps the name and dress colour, also after a reload. */
+  function saveProfile(profile) {
+    setPlayerProfile(profile);
+    try {
+      window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    } catch {
+      // Ignore storage errors (private mode / quota)
+    }
+  }
+
   const checkHealth = useCallback(() => {
     setStatus("checking");
     getHealth()
@@ -56,6 +66,7 @@ export default function App() {
           <CampusPage
               playerName={playerProfile.playerName}
               dressColor={playerProfile.dressColor}
+              onDressColorChange={(dressColor) => saveProfile({ ...playerProfile, dressColor })}
           />
         </Suspense>
     );
@@ -68,12 +79,7 @@ export default function App() {
             initialColor={playerProfile.dressColor}
             onBack={() => setPage("front")}
             onConfirm={(profile) => {
-              setPlayerProfile(profile);
-              try {
-                window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
-              } catch {
-                // Ignore storage errors (private mode / quota)
-              }
+              saveProfile(profile);
               setPage("campus");
             }}
         />

@@ -106,7 +106,7 @@ export default class InteriorScene extends Phaser.Scene {
       stand(this.player);
       this.scene.pause();
       this.input.keyboard.disableGlobalCapture(); // so W, A, S, D and E can be typed in the window
-      bus.emit("enter-place", { name: this.place.name, spot: spot.label, only: spot.actions });
+      bus.emit("enter-place", { name: this.place.name, spot: spot.label, only: spot.actions, shop: spot.shop });
     }
   }
 

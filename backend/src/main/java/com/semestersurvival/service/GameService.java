@@ -33,6 +33,12 @@ import com.semestersurvival.game.assessment.Assignment;
 import com.semestersurvival.game.course.Course;
 import com.semestersurvival.game.quest.Quest;
 import com.semestersurvival.game.quest.QuestBook;
+import com.semestersurvival.game.shop.Bag;
+import com.semestersurvival.game.shop.Catalog;
+import com.semestersurvival.game.shop.Clothing;
+import com.semestersurvival.game.shop.Item;
+import com.semestersurvival.game.shop.Section;
+import com.semestersurvival.game.shop.Shop;
 import com.semestersurvival.game.student.CalmMind;
 import com.semestersurvival.game.student.HallResident;
 import com.semestersurvival.game.student.NightOwl;
@@ -63,6 +69,10 @@ public class GameService {
     // What the game asks the player to do next
     private final QuestBook quests;
 
+    // The campus shop, and what the student has bought
+    private final Shop shop;
+    private final Bag bag = new Bag();
+
     private TimeSlot slot = TimeSlot.MORNING;
 
     /** These activities are about one course, so the player has to pick it. */
@@ -77,6 +87,7 @@ public class GameService {
     GameService(Random random) {
         this.random = random;
         this.quests = new QuestBook(student, random);
+        this.shop = new Shop(random);
     }
 
     public synchronized StudentView view() {
@@ -89,7 +100,39 @@ public class GameService {
                 student.get(StatType.ENERGY), student.get(StatType.STRESS),
                 student.get(StatType.HEALTH), student.get(StatType.SOCIAL),
                 student.getMoney(), student.getLevel(), student.getExperience() % GameRules.XP_PER_LEVEL,
-                courses, questViews(), blocked());
+                courses, questViews(), bagView(), blocked());
+    }
+
+    private List<BagItemView> bagView() {
+        return bag.contents().entrySet().stream()
+                .map(entry -> BagItemView.of(entry.getKey(), entry.getValue()))
+                .toList();
+    }
+
+    /** What is on the shop's shelves right now, section by section, with today's prices. */
+    public synchronized ShopView shop() {
+        List<SectionView> sections = Arrays.stream(Section.values())
+                .map(section -> new SectionView(section.name(), section.label(),
+                        shop.shelf(section).stream().map(this::itemView).toList()))
+                .toList();
+        return new ShopView(shop.getDeal().getName(), sections);
+    }
+
+    private ItemView itemView(Item item) {
+        return new ItemView(item.getId(), item.getName(), item.getDescription(), shop.priceOf(item), item.getPrice(),
+                item.isKept() && bag.has(item));
+    }
+
+    /** Buys one thing. It doesn't move the clock. */
+    public synchronized ActionResult buy(String itemId) {
+        String message = shop.buy(Catalog.find(itemId), student, bag);
+        return new ActionResult(message, List.of(), view());
+    }
+
+    /** Uses something from the bag, like eating a singara. It doesn't move the clock. */
+    public synchronized ActionResult use(String itemId) {
+        String message = bag.use(Catalog.find(itemId), student);
+        return new ActionResult(message, List.of(), view());
     }
 
     private List<QuestView> questViews() {
@@ -149,6 +192,7 @@ public class GameService {
 
         String message = activity.perform(student, slot, taskScore);
         slot = next(slot);
+        shop.nextTimeOfDay(slot == TimeSlot.MORNING);
         List<String> questsDone = quests.record(type, course);
         return new ActionResult(message, questsDone, view());
     }
@@ -189,7 +233,36 @@ public class GameService {
      */
     public record StudentView(String name, TimeSlot slot, int energy, int stress, int health,
             int social, int money, int level, int experience, List<CourseView> courses, List<QuestView> quests,
-            Map<ActivityType, String> blocked) {
+            List<BagItemView> bag, Map<ActivityType, String> blocked) {
+    }
+
+    /**
+     * One kind of thing in the bag.
+     *
+     * @param useLabel the button text, like "Eat" or "Wear"; null for a tool, which works by itself
+     * @param colour   the colour of a shirt, like "#2563eb"; null for everything else
+     */
+    public record BagItemView(String id, String name, String description, int count, String useLabel, String colour) {
+
+        static BagItemView of(Item item, int count) {
+            String colour = item instanceof Clothing shirt ? shirt.getColour() : null;
+            return new BagItemView(item.getId(), item.getName(), item.getDescription(), count, item.useLabel(), colour);
+        }
+    }
+
+    /** The shop right now. */
+    public record ShopView(String deal, List<SectionView> sections) {
+    }
+
+    public record SectionView(String id, String name, List<ItemView> items) {
+    }
+
+    /**
+     * @param price     what it costs now (less if it is the deal of the day)
+     * @param fullPrice what it normally costs
+     * @param owned     true for a tool or shirt the student already has
+     */
+    public record ItemView(String id, String name, String description, int price, int fullPrice, boolean owned) {
     }
 
     /** One quest, as the quest panel shows it. The place is null when it can be done anywhere. */

@@ -64,7 +64,8 @@ const HEIGHT = 11;
  *   signs      are name boards, at the centre of (x, y)
  *   balls      are drawn by the code, because the pack has no sports gear
  *   people     stand or sit, and are solid too
- *   spots      are floor tiles where pressing E offers some of the place's Java actions (see actions.js)
+ *   spots      are floor tiles where pressing E offers some of the place's Java actions (see actions.js),
+ *              or, in the shop, one section of the shop (shop: "FOOD", like the Section enum in Java)
  */
 const ROOMS = {
   Classroom: {
@@ -230,6 +231,31 @@ const ROOMS = {
     ],
     people: [["blackHair", "down", 8, 6], ["bald", "down", 15, 6]],
     spots: [{ x: 6, y: 6, label: "Teach the child", actions: ["TUITION"] }],
+  },
+
+  "Campus shop": {
+    floor: "checker", wall: "plaster",
+    flat: [["wall_window", 5, 0.5], ["wall_clock", 10, 0.5], ["wall_neon_sign", 14.5, 0.5], ["rug_round", 9, 7]],
+    furniture: [
+      // Food & drinks: a pantry, a fridge and a stove behind the counter
+      ["shelf_pantry", 1, 3], ["fridge_scifi", 2, 3], ["stove_iron", 4, 2], ["table_long", 2, 4],
+      // Stationery: books, and a desk to pay at
+      ["shelf_books", 6, 3], ["shelf_low_books", 7, 2], ["shelf_books_dark", 9, 3], ["table_desk", 7, 4],
+      // Pharmacy: shelves of medicine
+      ["shelf_potions", 11, 3], ["shelf_potions", 12, 3], ["shelf_potions", 14, 3], ["table_desk", 12, 4],
+      // Gadgets & clothes: a coat rack, a wardrobe and a display
+      ["coat_rack", 16, 3], ["wardrobe_wood", 18, 3], ["computer_laptop", 17, 2], ["table_long", 16, 4],
+      // The shop floor
+      ["vending_machine", 1, 9], ["crate_tech", 2, 9], ["plant_fern", 6, 9], ["trash_bin", 8, 9],
+      ["plant_flowers", 13, 9], ["barrel_water", 17, 9], ["plant_bush", 18, 9],
+    ],
+    people: [["redHair", "down", 3, 3], ["blackHair", "down", 8, 3], ["bald", "down", 13, 3], ["greyHair", "down", 17, 3]],
+    spots: [
+      { x: 3, y: 5, label: "Food & drinks", shop: "FOOD" },
+      { x: 8, y: 5, label: "Stationery & books", shop: "STATIONERY" },
+      { x: 13, y: 5, label: "Pharmacy", shop: "PHARMACY" },
+      { x: 17, y: 5, label: "Gadgets & clothes", shop: "GADGETS" },
+    ],
   },
 };
 

@@ -162,4 +162,32 @@ class GameServiceTest {
 
         assertThat(result.questsDone()).isEmpty();
     }
+
+    @Test
+    void buyingFromTheShopPutsItInTheBagAndUsingItWorks() {
+        // Buy the first food on the shelf
+        var food = game.shop().sections().getFirst().items().getFirst();
+
+        ActionResult bought = game.buy(food.id());
+        assertThat(bought.message()).isEqualTo("Bought " + food.name() + " for Tk " + food.price());
+        assertThat(bought.student().money()).isEqualTo(5000 - food.price());
+        assertThat(bought.student().bag()).extracting("id").containsExactly(food.id());
+        assertThat(bought.student().slot()).isEqualTo(TimeSlot.MORNING); // shopping doesn't move the clock
+
+        ActionResult used = game.use(food.id());
+        assertThat(used.message()).startsWith(food.name() + ": ");
+        assertThat(used.student().bag()).isEmpty();
+    }
+
+    @Test
+    void theShopHasFourSectionsAndADeal() {
+        assertThat(game.shop().sections()).extracting("name")
+                .containsExactly("Food & drinks", "Stationery & books", "Pharmacy", "Gadgets & clothes");
+        assertThat(game.shop().deal()).isNotBlank();
+    }
+
+    @Test
+    void anItemThatDoesNotExistIsRefused() {
+        assertThatThrownBy(() -> game.buy("GOLD_BAR")).isInstanceOf(IllegalArgumentException.class);
+    }
 }

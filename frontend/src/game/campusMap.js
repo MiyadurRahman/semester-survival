@@ -2,7 +2,7 @@
 // The numbers below are positions in assets/campus-tiles.png, counted from 0 at the top left.
 
 export const TILE = 16;
-export const MAP_WIDTH = 48;
+export const MAP_WIDTH = 56;
 export const MAP_HEIGHT = 32;
 
 // Where the player starts
@@ -39,6 +39,7 @@ const BUILDINGS = [
   { name: "Library", x: 14, y: 3, width: 9, style: ORANGE_STYLE },
   { name: "Computer lab", x: 26, y: 3, width: 9, style: RED_STYLE },
   { name: "Clinic", x: 38, y: 3, width: 7, style: ORANGE_STYLE },
+  { name: "Campus shop", x: 47, y: 3, width: 7, style: RED_STYLE, shop: true },
   { name: "Game house", x: 2, y: 12, width: 5, style: RED_STYLE },
   { name: "Your room", x: 3, y: 20, width: 9, style: ORANGE_STYLE },
   { name: "Club room", x: 14, y: 20, width: 7, style: RED_STYLE },
@@ -53,9 +54,10 @@ const OPEN_PLACES = [
 ];
 
 export const PLACES = [
-  ...BUILDINGS.map(({ name, x, y, width }) => ({
+  ...BUILDINGS.map(({ name, x, y, width, shop = false }) => ({
     name,
     inside: true,
+    shop, // its spots are shop sections, not Java activities
     doorX: x + Math.floor(width / 2),
     doorY: y + 6,
     labelX: x + width / 2,
@@ -116,7 +118,7 @@ function drawBuilding(walls, things, { x, y, width, style }) {
 
 function drawPaths(ground) {
   const paths = [
-    { x: 2, y: 9, width: 44, height: 3 }, // in front of the classrooms
+    { x: 2, y: 9, width: 52, height: 3 }, // in front of the classrooms and the shop
     { x: 2, y: 26, width: 33, height: 3 }, // in front of the rooms
     { x: 22, y: 9, width: 3, height: 20 }, // the main walkway
     { x: 9, y: 16, width: 24, height: 2 }, // from the tea stall to the pond
@@ -156,6 +158,6 @@ function plantTrees(ground, walls, things) {
   }
 
   // A few more, to make it feel like a garden
-  const garden = [[15, 13], [17, 18], [20, 13], [31, 18], [34, 12], [35, 18], [45, 14], [12, 22], [24, 1], [36, 7], [23, 30]];
+  const garden = [[15, 13], [17, 18], [20, 13], [31, 18], [34, 12], [35, 18], [45, 14], [12, 22], [24, 1], [36, 7], [23, 30], [50, 15], [48, 20], [52, 24], [49, 28]];
   garden.forEach(([x, y]) => plant(x, y));
 }
