@@ -123,6 +123,10 @@ public final class GameRules {
     public static final int DOCTOR_HEALTH = 25;
     public static final int DOCTOR_COST = 400;
 
+    // Quests: one main quest and a few side quests at a time. Their rewards give XP, and levels come from XP.
+    public static final int SIDE_QUESTS = 2;
+    public static final int XP_PER_LEVEL = 100;
+
     private GameRules() {
     }
 }

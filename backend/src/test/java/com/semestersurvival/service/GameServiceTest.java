@@ -3,6 +3,8 @@ package com.semestersurvival.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.Random;
+
 import org.junit.jupiter.api.Test;
 
 import com.semestersurvival.game.activity.ActivityType;
@@ -13,7 +15,8 @@ import com.semestersurvival.service.GameService.StudentView;
 
 class GameServiceTest {
 
-    private final GameService game = new GameService();
+    // A fixed seed, so the side quests (and their rewards) are the same on every run
+    private final GameService game = new GameService(new Random(7));
 
     @Test
     void rafiStartsTheDayRested() {
@@ -128,5 +131,35 @@ class GameServiceTest {
     @Test
     void theAssignmentGrowsWithEachSession() {
         assertThat(game.act(ActivityType.ASSIGNMENT, null).message()).matches("Worked on OOP assignment: \\d+% done");
+    }
+
+    @Test
+    void theBrowserSeesTheQuestsAndTheLevel() {
+        StudentView rafi = game.view();
+
+        assertThat(rafi.level()).isEqualTo(1);
+        assertThat(rafi.quests()).hasSize(3);
+        assertThat(rafi.quests().getFirst().main()).isTrue();
+        assertThat(rafi.quests().getFirst().title()).isEqualTo("Attend your first OOP class");
+    }
+
+    @Test
+    void doingTheQuestFinishesItAndGivesTheNextOne() {
+        ActionResult result = game.act(ActivityType.ATTEND_CLASS, Course.OOP);
+
+        assertThat(result.questsDone()).contains("Quest complete: Attend your first OOP class (+30 XP)");
+        assertThat(result.student().experience()).isGreaterThanOrEqualTo(30);
+        assertThat(result.student().quests().getFirst().title()).isEqualTo("Have tea with your new friends");
+    }
+
+    @Test
+    void aRefusedActivityFinishesNoQuest() {
+        game.act(ActivityType.SLEEP, null);
+        game.act(ActivityType.SLEEP, null);
+        game.act(ActivityType.SLEEP, null); // now it is night
+
+        ActionResult result = game.act(ActivityType.EXERCISE, null);
+
+        assertThat(result.questsDone()).isEmpty();
     }
 }

@@ -69,9 +69,14 @@ So we need a **"Do the same as last week"** button, and the game must save after
    The score, from 0 to 1, goes to Java with the activity. A better score gives more of the good part (knowledge,
    energy, pay, health, friends, stress relief); a score of 0 still gives 40%, and costs stay the same.
    If a rule says no right now ("The club only meets in the afternoon"), the window says so before the task.
-8. **Then:** the clock, days and weeks, and event cards.
-9. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
-10. **Polish.** A tea stall and rickshaw of our own, Bangla signs, sound, night-time lighting.
+8. **Done: quests.** Java always gives the player 1 main quest and 2 side quests (`game/quest/` in the backend).
+   The main quests first follow a short story (first OOP class, tea with friends, a tuition job, the first
+   tuition, the assignment, the lab, a nap), then new random quests come forever. A finished quest gives XP
+   and sometimes money, energy or less stress; every 100 XP is a new level. The quest panel is in the top-right,
+   the level bar in the status panel, and a bouncing "!" on the campus shows where the main quest is.
+9. **Then:** the clock, days and weeks, and event cards.
+10. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
+11. **Polish.** A rickshaw of our own, Bangla signs, sound, night-time lighting.
 
 ## Where the code is
 Everything is in `frontend/src/`.
@@ -88,7 +93,9 @@ Everything is in `frontend/src/`.
 | `game/bus.js` | Carries messages between Phaser and React |
 | `pages/CampusPage.jsx` | The campus page |
 | `components/PlaceWindow.jsx` | The wooden window that opens when you press E at a place or a thing |
-| `components/StatusPanel.jsx` | The small wooden panel in the top-left: health, energy, stress, money, time |
+| `components/StatusPanel.jsx` | The small wooden panel in the top-left: health, energy, stress, level, money, time |
+| `components/QuestPanel.jsx` | The quest panel in the top-right: the main quest (★) and the side quests, from Java |
+| `game/openPlaces.js` | The tea stall and the notice board, drawn pixel by pixel |
 | `tasks/` | The task screens (`QuizTask`, `FocusTask`, `TypingTask`, `MathTask`, `FindTask`, `TimingTask`) and their rules in plain `.js` files, with tests |
 | `tasks/questions.js` | The quiz questions: each course, and CHAT, HEALTH, CLUB. Add more here: the right answer goes first |
 | `index.css` | The pixel frames (`pixel-panel`, `pixel-slot`) used by the windows and buttons |

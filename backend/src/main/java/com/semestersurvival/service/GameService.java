@@ -1,5 +1,6 @@
 package com.semestersurvival.service;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -11,6 +12,7 @@ import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
+import com.semestersurvival.game.GameRules;
 import com.semestersurvival.game.activity.Activity;
 import com.semestersurvival.game.activity.ActivityType;
 import com.semestersurvival.game.activity.Adda;
@@ -29,6 +31,8 @@ import com.semestersurvival.game.activity.VisitDoctor;
 import com.semestersurvival.game.activity.WorkOnAssignment;
 import com.semestersurvival.game.assessment.Assignment;
 import com.semestersurvival.game.course.Course;
+import com.semestersurvival.game.quest.Quest;
+import com.semestersurvival.game.quest.QuestBook;
 import com.semestersurvival.game.student.CalmMind;
 import com.semestersurvival.game.student.HallResident;
 import com.semestersurvival.game.student.NightOwl;
@@ -54,13 +58,26 @@ public class GameService {
     // shortcut: one assignment for the whole semester, until each course gives out its own
     private final Assignment assignment = new Assignment("OOP assignment");
 
-    private final Random random = new Random();
+    private final Random random;
+
+    // What the game asks the player to do next
+    private final QuestBook quests;
 
     private TimeSlot slot = TimeSlot.MORNING;
 
     /** These activities are about one course, so the player has to pick it. */
     private static final Set<ActivityType> NEED_A_COURSE =
             EnumSet.of(ActivityType.ATTEND_CLASS, ActivityType.SELF_STUDY, ActivityType.GROUP_STUDY);
+
+    public GameService() {
+        this(new Random());
+    }
+
+    /** Tests give a Random with a fixed seed, so the same quests and chances come every time. */
+    GameService(Random random) {
+        this.random = random;
+        this.quests = new QuestBook(student, random);
+    }
 
     public synchronized StudentView view() {
         List<CourseView> courses = Arrays.stream(Course.values())
@@ -71,7 +88,17 @@ public class GameService {
         return new StudentView(student.getName(), slot,
                 student.get(StatType.ENERGY), student.get(StatType.STRESS),
                 student.get(StatType.HEALTH), student.get(StatType.SOCIAL),
-                student.getMoney(), courses, blocked());
+                student.getMoney(), student.getLevel(), student.getExperience() % GameRules.XP_PER_LEVEL,
+                courses, questViews(), blocked());
+    }
+
+    private List<QuestView> questViews() {
+        List<QuestView> views = new ArrayList<>();
+        views.add(QuestView.of(quests.getMain(), true));
+        for (Quest quest : quests.getSide()) {
+            views.add(QuestView.of(quest, false));
+        }
+        return views;
     }
 
     /**
@@ -117,12 +144,13 @@ public class GameService {
 
         Optional<String> problem = activity.problem(student, slot);
         if (problem.isPresent()) {
-            return new ActionResult(problem.get(), view());
+            return new ActionResult(problem.get(), List.of(), view());
         }
 
         String message = activity.perform(student, slot, taskScore);
         slot = next(slot);
-        return new ActionResult(message, view());
+        List<String> questsDone = quests.record(type, course);
+        return new ActionResult(message, questsDone, view());
     }
 
     private Activity activityFor(ActivityType type, Course course) {
@@ -155,15 +183,29 @@ public class GameService {
     }
 
     /** What the browser sees of the student. */
+    /**
+     * @param experience the XP inside the current level, from 0 to {@link GameRules#XP_PER_LEVEL}
+     * @param quests     the main quest first, then the side quests
+     */
     public record StudentView(String name, TimeSlot slot, int energy, int stress, int health,
-            int social, int money, List<CourseView> courses, Map<ActivityType, String> blocked) {
+            int social, int money, int level, int experience, List<CourseView> courses, List<QuestView> quests,
+            Map<ActivityType, String> blocked) {
+    }
+
+    /** One quest, as the quest panel shows it. The place is null when it can be done anywhere. */
+    public record QuestView(String title, String place, int progress, int goal, String reward, boolean main) {
+
+        static QuestView of(Quest quest, boolean main) {
+            return new QuestView(quest.getTitle(), quest.getPlace(), quest.getProgress(), quest.getGoal(),
+                    quest.getReward().describe(), main);
+        }
     }
 
     /** One course, with how much the student knows of it (0 to 100). */
     public record CourseView(String id, String code, String title, double knowledge) {
     }
 
-    /** The message for the player, and how the student is doing afterwards. */
-    public record ActionResult(String message, StudentView student) {
+    /** The message for the player, the quests this finished (if any), and how the student is doing afterwards. */
+    public record ActionResult(String message, List<String> questsDone, StudentView student) {
     }
 }

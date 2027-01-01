@@ -5,7 +5,7 @@ import CampusScene from "./CampusScene.js";
 import InteriorScene from "./InteriorScene.js";
 
 /** Puts the Phaser campus inside a normal React page. The health bars and windows are React, on top of it. */
-export default function CampusGame({ playerName = "", dressColor = "#e11d48" }) {
+export default function CampusGame({ playerName = "", dressColor = "#e11d48", questPlace = null }) {
   const container = useRef(null);
   const gameRef = useRef(null);
   const initialNameRef = useRef(playerName);
@@ -46,6 +46,11 @@ export default function CampusGame({ playerName = "", dressColor = "#e11d48" }) 
     game.registry.set("dressColor", dressColor);
     bus.emit("player-appearance-changed", { playerName, dressColor });
   }, [playerName, dressColor]);
+
+  // The campus shows a "!" over this place. The scene listens for changes to this registry value.
+  useEffect(() => {
+    gameRef.current?.registry.set("questPlace", questPlace);
+  }, [questPlace]);
 
   return <div ref={container} className="h-full w-full" />;
 }

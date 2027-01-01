@@ -1,6 +1,8 @@
 import barBack from "../assets/ui/bar_back.png";
 import barHealth from "../assets/ui/bar_health.png";
+import barMana from "../assets/ui/bar_mana.png";
 import barXp from "../assets/ui/bar_xp.png";
+import book from "../assets/ui/icons/book.png";
 import coin from "../assets/ui/icons/coin.png";
 import fire from "../assets/ui/icons/fire.png";
 import heart from "../assets/ui/icons/heart.png";
@@ -12,7 +14,7 @@ const SCALE = 2;
 const BAR = { width: 64 * SCALE, height: 8 * SCALE, inset: SCALE, fillWidth: 62 * SCALE, fillHeight: 6 * SCALE };
 
 /**
- * The small wooden panel in the top-left corner: health, energy, stress, money and the time of day.
+ * The small wooden panel in the top-left corner: health, energy, stress, the level, money and the time of day.
  * It is kept small, so inside a building it only covers the empty corner of the wall.
  */
 export default function StatusPanel({ student }) {
@@ -24,6 +26,8 @@ export default function StatusPanel({ student }) {
           <Meter icon={lightning} label="Energy" value={student.energy} fill={barXp} />
           {/* There is no orange bar picture, so the red one is turned orange for stress */}
           <Meter icon={fire} label="Stress" value={student.stress} fill={barHealth} tint="hue-rotate(25deg) saturate(1.3)" />
+          {/* One level is 100 XP, so the XP inside this level is already a percent */}
+          <Meter icon={book} label={`Level ${student.level}`} value={student.experience} text={`${student.experience} XP`} fill={barMana} />
           <div className="mt-1 flex items-center justify-between gap-3">
             <span className="flex items-center gap-1">
               <Icon src={coin} /> ৳{student.money.toLocaleString("en-IN")}
@@ -40,7 +44,7 @@ export default function StatusPanel({ student }) {
   );
 }
 
-function Meter({ icon, label, value, fill, tint }) {
+function Meter({ icon, label, value, text = value, fill, tint }) {
   const percent = Math.max(0, Math.min(100, value));
   return (
     <div className="mb-0.5 flex items-center gap-1">
@@ -69,7 +73,7 @@ function Meter({ icon, label, value, fill, tint }) {
         {/* The name and number are written on the bar, so the panel stays small */}
         <span className="absolute inset-0 flex items-center justify-between px-1.5 text-[10px] leading-none text-white [text-shadow:1px_1px_0_#000]">
           <span>{label}</span>
-          <span>{value}</span>
+          <span>{text}</span>
         </span>
       </div>
     </div>

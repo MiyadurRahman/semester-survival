@@ -30,6 +30,7 @@ public class Student {
     private boolean tuitionJob;
     private boolean clubMember;
     private int cvPoints;
+    private int experience;
 
     Student(String name, LivingSituation livingSituation, List<Trait> traits) {
         this.name = name;
@@ -114,6 +115,21 @@ public class Student {
 
     public void addCvPoint() {
         cvPoints++;
+    }
+
+    /** All the XP earned from quests so far. */
+    public int getExperience() {
+        return experience;
+    }
+
+    public void gainExperience(int xp) {
+        requireNotNegative(xp);
+        experience += xp;
+    }
+
+    /** Level 1 at the start, one more for every {@link GameRules#XP_PER_LEVEL} XP. */
+    public int getLevel() {
+        return 1 + experience / GameRules.XP_PER_LEVEL;
     }
 
     /** How this student is doing in one course. */

@@ -33,6 +33,7 @@ export default class CampusScene extends Phaser.Scene {
     this.createPlayer(solidLayers);
     this.physics.add.collider(this.player, stalls);
     this.createLabels();
+    this.createQuestMarker(); // before the minimap, whose extra camera only skips things that already exist
 
     this.keys = this.input.keyboard.addKeys("UP,DOWN,LEFT,RIGHT,W,A,S,D,E");
 
@@ -40,10 +41,12 @@ export default class CampusScene extends Phaser.Scene {
 
     bus.on("leave-place", this.leavePlace, this);
     bus.on("player-appearance-changed", this.updateAppearance, this);
+    this.registry.events.on("changedata-questPlace", this.onQuestPlace, this);
     // Destroying the whole game sends DESTROY, not SHUTDOWN. Without this, a dead scene keeps listening.
     this.events.once(Phaser.Scenes.Events.DESTROY, () => {
       bus.off("leave-place", this.leavePlace, this);
       bus.off("player-appearance-changed", this.updateAppearance, this);
+      this.registry.events.off("changedata-questPlace", this.onQuestPlace, this);
     });
     // Coming back out of a building: forget the keys that were held down inside and sync outfit color
     this.events.on(Phaser.Scenes.Events.WAKE, () => {
@@ -143,6 +146,39 @@ export default class CampusScene extends Phaser.Scene {
     }
     this.hint = this.add.text(0, 0, "Press E", style).setOrigin(0.5).setVisible(false);
   }
+  /** A bouncing "!" over the place of the main quest, so the player always knows where to go next. */
+  createQuestMarker() {
+    this.questMarker = this.add
+      .text(0, 0, "!", {
+        fontFamily: "monospace",
+        fontSize: "14px",
+        fontStyle: "bold",
+        color: "#fde047",
+        stroke: "#3b2412",
+        strokeThickness: 4,
+        resolution: ZOOM,
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(1000)
+      .setVisible(false);
+    this.showQuestMarker(this.registry.get("questPlace"));
+  }
+
+  onQuestPlace(_registry, placeName) {
+    this.showQuestMarker(placeName);
+  }
+
+  showQuestMarker(placeName) {
+    const place = PLACES.find((p) => p.name === placeName);
+    this.questBounce?.remove();
+    this.questMarker.setVisible(Boolean(place)); // a quest that can be done anywhere has no place
+    if (!place) return;
+
+    const y = place.labelY * TILE - 7; // just above the place's name
+    this.questMarker.setPosition(place.labelX * TILE, y);
+    this.questBounce = this.tweens.add({ targets: this.questMarker, y: y - 4, duration: 450, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+  }
+
   createMinimap() {
     // 1. Scale the minimap size smoothly with the browser window (between 140px and 220px)
     const getLayout = (width, height) => {

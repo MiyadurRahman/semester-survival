@@ -23,6 +23,7 @@ const button = "pixel-slot px-3 py-1 text-sm";
 export default function PlaceWindow({ place, student, onChange, onLeave }) {
   const dialog = useRef(null);
   const [message, setMessage] = useState(null);
+  const [questsDone, setQuestsDone] = useState([]); // lines like "Quest complete: ... (+30 XP)" from Java
   const [busy, setBusy] = useState(false);
   const [task, setTask] = useState(null); // the task being played: { activity, course, Task, props }
   const actions = actionsFor(place);
@@ -50,8 +51,10 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
         const result = await doActivity(activity, course, score);
         onChange(result.student);
         setMessage(summary ? `${summary} · ${result.message}` : result.message);
+        setQuestsDone(result.questsDone ?? []);
       } catch {
         setMessage("Can't reach the server. Is Java running?");
+        setQuestsDone([]);
       } finally {
         setBusy(false);
       }
@@ -62,6 +65,7 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
   /** The player picked an activity (and a course): play its task first. */
   function choose({ activity, label, task: taskName, topic, hint }, course) {
     setMessage(null);
+    setQuestsDone([]);
     if (!taskName) {
       send(activity, course?.id);
       return;
@@ -140,6 +144,11 @@ export default function PlaceWindow({ place, student, onChange, onLeave }) {
           {message}
         </p>
       )}
+      {questsDone.map((line) => (
+        <p key={line} className="mt-1 bg-[#3b2412] px-3 py-1.5 text-sm font-bold text-[#fde047]">
+          ★ {line}
+        </p>
+      ))}
 
       <button onClick={() => dialog.current.close()} className={`${button} mt-5 px-4`}>
         Leave (F)
