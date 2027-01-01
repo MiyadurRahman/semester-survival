@@ -86,9 +86,19 @@ So we need a **"Do the same as last week"** button, and the game must save after
    Java keeps what you wear (one thing per place on the body: `Slot` in the shop package). `player.js` recolours
    the shirt and pants, and `game/outfits.js` paints the accessories into every frame of the player, measured from
    the top of the head, so they stay in place while walking. Wearing is only for the look.
-10. **Then:** the clock, days and weeks, and event cards.
-11. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
-12. **Polish.** A rickshaw of our own, Bangla signs, sound, night-time lighting.
+10. **Done: the opening story.** It starts with a prologue on a black screen (`components/Prologue.jsx`), five short
+    animated scenes: the HSC result (the GPA counts up to 5.00 and a "GOLDEN A+" stamp lands), the admission letter
+    (with an "ADMITTED" stamp), home at sunset (Ammu packs pitha), the night bus to Dhaka, and the game's title:
+    "Your mission: survive the semester." The pictures are drawn by us as pixel grids (`game/prologueArt.js`).
+    Then on the campus, black cinema bars slide in, "Semester 1 ·
+    Day 1" appears, and the camera flies over the Classroom, Library, Tea stall and Campus shop with a line about
+    each. Then a senior, Tanvir bhai, walks up and talks to you by your own name, and sends you to your first
+    class. Space goes on, Esc skips it all. The browser remembers it was seen; "Replay intro" plays it again.
+    Phaser moves the camera and the senior (`game/intro.js`, where all the words are); React shows the words
+    (`components/IntroOverlay.jsx`). They talk over the bus.
+11. **Then:** the clock, days and weeks, and event cards.
+12. **Character creation.** Pick one of the 6 characters, a name, a home and two traits.
+13. **Polish.** A rickshaw of our own, Bangla signs, sound, night-time lighting.
 
 ## Where the code is
 Everything is in `frontend/src/`.
@@ -109,6 +119,11 @@ Everything is in `frontend/src/`.
 | `components/ShopSection.jsx` | One section of the shop inside the place window: the shelf, prices and Buy buttons |
 | `components/BagPanel.jsx` | The bag button in the bottom-right, and the bag window (B): slots, use, wear, hold in hand |
 | `components/ItemIcon.jsx` | Draws an item's pixel icon as sharp SVG squares |
+| `game/intro.js` | The opening story: the camera tour, the senior and everything he says |
+| `components/Prologue.jsx` | The story before the campus: HSC result, admission letter, home, the night bus, the title |
+| `game/prologueArt.js` | The pixel house and the pixel bus of the prologue |
+| `components/PixelArt.jsx` | Draws any pixel picture (rows of letters) as sharp squares; the item icons use it too |
+| `components/IntroOverlay.jsx` | The cinema bars, the captions and the speech box of the opening story |
 | `game/outfits.js` | How caps, glasses, the gamchha, the scarf and the backpack look on the player, from each side |
 | `game/itemIcons.js` | The pixel icons of the shop items, one letter per pixel, used by React and by Phaser |
 | `components/QuestPanel.jsx` | The quest panel in the top-right: the main quest (★) and the side quests, from Java |

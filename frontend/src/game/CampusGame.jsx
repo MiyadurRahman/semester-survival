@@ -9,6 +9,7 @@ export default function CampusGame({
   playerName = "",
   dressColor = "#e11d48",
   outfit = {},
+  playIntro = false,
   questPlace = null,
   heldItem = null,
   paused = false,
@@ -56,6 +57,11 @@ export default function CampusGame({
     game.registry.set("outfit", JSON.parse(outfitKey)); // player.js paints it on the player
     bus.emit("player-appearance-changed", { playerName, dressColor });
   }, [playerName, dressColor, outfitKey]);
+
+  // Read once by the campus scene when it starts (the opening story)
+  useEffect(() => {
+    gameRef.current?.registry.set("playIntro", playIntro);
+  }, [playIntro]);
 
   // The campus shows a "!" over this place. The scene listens for changes to this registry value.
   useEffect(() => {

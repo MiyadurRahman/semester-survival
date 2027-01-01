@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import tilesImage from "../assets/campus-tiles.png";
 import { bus } from "./bus.js";
 import { buildCampus, FOOTBALL_FIELD, MAP_HEIGHT, MAP_WIDTH, NOTICE_BOARD, PLACES, START, TEA_STALL, TILE } from "./campusMap.js";
+import { playIntro } from "./intro.js";
 import { drawNoticeBoard, drawTeaStall } from "./openPlaces.js";
 import { addPlayer, applyPlayerDressColor, stand, walk } from "./player.js";
 
@@ -41,11 +42,13 @@ export default class CampusScene extends Phaser.Scene {
 
     bus.on("leave-place", this.leavePlace, this);
     bus.on("player-appearance-changed", this.updateAppearance, this);
+    bus.on("intro-replay", this.replayIntro, this);
     this.registry.events.on("changedata-questPlace", this.onQuestPlace, this);
     // Destroying the whole game sends DESTROY, not SHUTDOWN. Without this, a dead scene keeps listening.
     this.events.once(Phaser.Scenes.Events.DESTROY, () => {
       bus.off("leave-place", this.leavePlace, this);
       bus.off("player-appearance-changed", this.updateAppearance, this);
+      bus.off("intro-replay", this.replayIntro, this);
       this.registry.events.off("changedata-questPlace", this.onQuestPlace, this);
     });
     // Coming back out of a building: forget the keys that were held down inside and sync outfit color
@@ -53,10 +56,22 @@ export default class CampusScene extends Phaser.Scene {
       this.input.keyboard.resetKeys();
       applyPlayerDressColor(this, this.player, this.registry.get("dressColor"));
     });
+
+    // The first visit starts with the opening story (React decides: it remembers who has seen it)
+    if (this.registry.get("playIntro")) {
+      this.registry.set("playIntro", false);
+      playIntro(this);
+    }
+  }
+
+  /** "Replay intro": only on the campus itself, not from inside a building or a window. */
+  replayIntro() {
+    if (!this.introRunning && this.scene.isActive()) playIntro(this);
   }
 
   // Phaser calls this about 60 times a second.
   update() {
+    if (this.introRunning) return; // nobody walks during the opening story
     walk(this.player, this.keys);
 
     const place = PLACES.find((p) => this.isNear(p));
@@ -221,6 +236,7 @@ export default class CampusScene extends Phaser.Scene {
 
     // 5. Crisp round border using a 1x zoom UI camera
     const border = this.add.graphics().setScrollFactor(0).setDepth(1000);
+    this.minimapBorder = border; // the opening story hides the minimap
     const drawBorder = (l) => {
       border.clear();
       border.lineStyle(4, 0x10b981, 1);
